@@ -49,6 +49,8 @@ struct ResponseValueView: View {
                 Text(date, style: .date)
             case .int(let int):
                 Text(int.formatted())
+            case .responseValueByReference(let dictionary):
+                ResponsesView(responses: dictionary)
             case .string(let string):
                 Text(string)
             case .upload(let upload):

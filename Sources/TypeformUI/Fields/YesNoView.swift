@@ -7,35 +7,35 @@ struct YesNoView: View {
 
     var state: Binding<ResponseState>
     var properties: YesNo
-    var settings: Settings
     var validations: Validations?
 
     @State private var selected: Bool?
 
+    @Environment(\.localizationConfiguration) private var localization
+    @Environment(\.presentationConfiguration) private var presentation
+
     var body: some View {
-        VStack(spacing: settings.presentation.contentVerticalSpacing) {
+        VStack(spacing: presentation.contentVerticalSpacing) {
             Button {
                 selected = (selected == true) ? nil : true
             } label: {
-                Text(settings.localization.yes)
+                Text(localization.yes)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             .buttonStyle(IntermittentChoiceButtonStyle(
                 allowsMultipleSelection: false,
                 selected: selected == true,
-                settings: settings,
             ))
 
             Button {
                 selected = (selected == false) ? nil : false
             } label: {
-                Text(settings.localization.no)
+                Text(localization.no)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             .buttonStyle(IntermittentChoiceButtonStyle(
                 allowsMultipleSelection: false,
                 selected: selected == false,
-                settings: settings,
             ))
         }
         .onAppear {
@@ -81,7 +81,6 @@ struct YesNoView_Previews: PreviewProvider {
         YesNoView(
             state: .constant(ResponseState()),
             properties: .preview,
-            settings: Settings(),
         )
     }
 }

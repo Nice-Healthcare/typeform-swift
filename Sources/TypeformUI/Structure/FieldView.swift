@@ -8,7 +8,6 @@ struct FieldView<Header: View, Footer: View>: View {
     let form: Typeform.Form
     let field: Field
     let group: Typeform.Group?
-    let settings: Settings
     let conclusion: (Conclusion) -> Void
     let header: () -> Header
     let footer: () -> Footer
@@ -19,6 +18,11 @@ struct FieldView<Header: View, Footer: View>: View {
     @State private var cancel: Bool = false
     @FocusState private var focused: Bool
 
+    @Environment(\.callToActionConfiguration) private var callToAction
+    @Environment(\.localizationConfiguration) private var localization
+    @Environment(\.presentationConfiguration) private var presentation
+    @Environment(\.typographyConfiguration) private var typography
+
     private var nextTitle: String {
         switch field.properties {
         case .group(let group):
@@ -26,7 +30,7 @@ struct FieldView<Header: View, Footer: View>: View {
         case .statement(let statement):
             statement.button_text
         default:
-            settings.localization.next
+            localization.next
         }
     }
 
@@ -34,7 +38,6 @@ struct FieldView<Header: View, Footer: View>: View {
         form: Typeform.Form,
         field: Field,
         group: Typeform.Group?,
-        settings: Settings,
         responses: Responses,
         conclusion: @escaping (Conclusion) -> Void,
         @ViewBuilder header: @escaping () -> Header,
@@ -43,7 +46,6 @@ struct FieldView<Header: View, Footer: View>: View {
         self.form = form
         self.field = field
         self.group = group
-        self.settings = settings
         self.conclusion = conclusion
         self.header = header
         self.footer = footer
@@ -56,17 +58,17 @@ struct FieldView<Header: View, Footer: View>: View {
             header()
 
             ScrollView {
-                VStack(alignment: .leading, spacing: settings.presentation.titleDescriptionVerticalSpacing) {
+                VStack(alignment: .leading, spacing: presentation.titleDescriptionVerticalSpacing) {
                     Text(field.title)
-                        .font(settings.typography.titleFont)
-                        .foregroundColor(settings.typography.titleColor)
+                        .font(typography.titleFont)
+                        .foregroundColor(typography.titleColor)
                         .frame(maxWidth: .infinity, alignment: .leading)
 
-                    VStack(alignment: .leading, spacing: settings.presentation.descriptionContentVerticalSpacing) {
+                    VStack(alignment: .leading, spacing: presentation.descriptionContentVerticalSpacing) {
                         if let description = field.properties.description {
                             Text(description)
-                                .font(settings.typography.captionFont)
-                                .foregroundColor(settings.typography.captionColor)
+                                .font(typography.captionFont)
+                                .foregroundColor(typography.captionColor)
                         }
 
                         if let attachment = field.attachment {
@@ -81,14 +83,13 @@ struct FieldView<Header: View, Footer: View>: View {
                             DateStampView(
                                 state: $responseState,
                                 properties: properties,
-                                settings: settings,
                                 validations: field.validations,
+                                required: field.validations?.required ?? false,
                             )
                         case .dropdown(let properties):
                             DropdownView(
                                 state: $responseState,
                                 properties: properties,
-                                settings: settings,
                                 validations: field.validations,
                             )
                         case .email(let properties):
@@ -98,7 +99,6 @@ struct FieldView<Header: View, Footer: View>: View {
                             FileUploadView(
                                 state: $responseState,
                                 properties: properties,
-                                settings: settings,
                                 validations: field.validations,
                             )
                         case .group:
@@ -113,7 +113,6 @@ struct FieldView<Header: View, Footer: View>: View {
                             LongTextView(
                                 state: $responseState,
                                 properties: properties,
-                                settings: settings,
                                 validations: field.validations,
                                 focused: $focused,
                             )
@@ -122,14 +121,12 @@ struct FieldView<Header: View, Footer: View>: View {
                             MatrixView(
                                 state: $responseState,
                                 properties: properties,
-                                settings: settings,
                                 validations: properties.validations,
                             )
                         case .multipleChoice(let properties):
                             MultipleChoiceView(
                                 state: $responseState,
                                 properties: properties,
-                                settings: settings,
                                 validations: field.validations,
                             )
                         case .netPromoterScore(let properties):
@@ -139,14 +136,12 @@ struct FieldView<Header: View, Footer: View>: View {
                             NumberView(
                                 state: $responseState,
                                 properties: properties,
-                                settings: settings,
                                 validations: field.validations,
                             )
                         case .opinionScale(let properties):
                             OpinionScaleView(
                                 state: $responseState,
                                 properties: properties,
-                                settings: settings,
                                 validations: field.validations,
                             )
                         case .pictureChoice(let properties):
@@ -163,14 +158,12 @@ struct FieldView<Header: View, Footer: View>: View {
                             RatingView(
                                 state: $responseState,
                                 properties: properties,
-                                settings: settings,
                                 validations: field.validations,
                             )
                         case .shortText(let properties):
                             ShortTextView(
                                 state: $responseState,
                                 properties: properties,
-                                settings: settings,
                                 validations: field.validations,
                                 focused: $focused,
                             )
@@ -183,36 +176,35 @@ struct FieldView<Header: View, Footer: View>: View {
                             YesNoView(
                                 state: $responseState,
                                 properties: properties,
-                                settings: settings,
                                 validations: field.validations,
                             )
                         }
                     }
 
-                    if settings.presentation.layout == .inline {
+                    if presentation.layout == .inline {
                         navigation(next: next)
                     }
                 }
-                .padding(settings.presentation.contentInsets)
+                .padding(presentation.contentInsets)
             }
 
-            VStack(spacing: settings.callToAction.verticalSpacing) {
-                if settings.presentation.layout == .callToAction {
+            VStack(spacing: callToAction.verticalSpacing) {
+                if presentation.layout == .callToAction {
                     Divider()
-                        .foregroundColor(settings.callToAction.dividerColor)
+                        .foregroundColor(callToAction.dividerColor)
 
                     navigation(next: next)
-                        .padding(settings.callToAction.insets)
+                        .padding(callToAction.insets)
                 }
 
                 footer()
             }
             .background(
-                settings.callToAction.backgroundColor
+                callToAction.backgroundColor
                     .edgesIgnoringSafeArea(.bottom),
             )
         }
-        .background(settings.presentation.backgroundColor)
+        .background(presentation.backgroundColor)
         #if !os(tvOS) && !os(visionOS)
         .scrollDismissesKeyboard(.interactively)
         #endif
@@ -227,33 +219,33 @@ struct FieldView<Header: View, Footer: View>: View {
             ToolbarItemGroup(placement: .primaryAction) {
                 Button {
                     focused = false
-                    if settings.presentation.skipWelcomeScreen, responses.isEmpty {
+                    if presentation.skipWelcomeScreen, responses.isEmpty {
                         conclusion(.canceled)
                     } else {
                         cancel = true
                     }
                 } label: {
-                    Label(settings.localization.exit, systemImage: "xmark")
+                    Label(localization.exit, systemImage: "xmark")
                 }
                 .buttonStyle(.borderless)
 
-                if settings.presentation.layout == .navigation {
+                if presentation.layout == .navigation {
                     navigation(next: next)
                         .buttonStyle(.borderless)
                 }
             }
         }
-        .alert(settings.localization.abandonConfirmationTitle, isPresented: $cancel) {
-            Button(settings.localization.cancel, role: .cancel) {
+        .alert(localization.abandonConfirmationTitle, isPresented: $cancel) {
+            Button(localization.cancel, role: .cancel) {
                 cancel = false
             }
 
-            Button(settings.localization.abandonConfirmationAction, role: .destructive) {
+            Button(localization.abandonConfirmationAction, role: .destructive) {
                 cancel = false
                 conclusion(.abandoned(responses))
             }
         } message: {
-            Text(settings.localization.abandonConfirmationMessage)
+            Text(localization.abandonConfirmationMessage)
         }
     }
 
@@ -269,7 +261,6 @@ struct FieldView<Header: View, Footer: View>: View {
                     form: form,
                     field: field,
                     group: group,
-                    settings: settings,
                     responses: responses,
                     conclusion: conclusion,
                     header: header,
@@ -279,7 +270,6 @@ struct FieldView<Header: View, Footer: View>: View {
                 ScreenView(
                     form: form,
                     screen: screen,
-                    settings: settings,
                     responses: responses,
                     conclusion: conclusion,
                     header: header,
@@ -288,7 +278,6 @@ struct FieldView<Header: View, Footer: View>: View {
             case .none:
                 RejectedView(
                     form: form,
-                    settings: settings,
                     responses: responses,
                     conclusion: conclusion,
                 )
@@ -305,7 +294,6 @@ extension FieldView where Footer == EmptyView {
         form: Typeform.Form,
         field: Field,
         group: Typeform.Group?,
-        settings: Settings,
         responses: Responses,
         conclusion: @escaping (Conclusion) -> Void,
         @ViewBuilder header: @escaping () -> Header,
@@ -313,7 +301,6 @@ extension FieldView where Footer == EmptyView {
         self.form = form
         self.field = field
         self.group = group
-        self.settings = settings
         self.conclusion = conclusion
         self.header = header
         footer = { Footer() }
@@ -327,7 +314,6 @@ extension FieldView where Header == EmptyView {
         form: Typeform.Form,
         field: Field,
         group: Typeform.Group?,
-        settings: Settings,
         responses: Responses,
         conclusion: @escaping (Conclusion) -> Void,
         @ViewBuilder footer: @escaping () -> Footer,
@@ -335,7 +321,6 @@ extension FieldView where Header == EmptyView {
         self.form = form
         self.field = field
         self.group = group
-        self.settings = settings
         self.conclusion = conclusion
         header = { Header() }
         self.footer = footer
@@ -356,7 +341,6 @@ extension FieldView where Footer == EmptyView, Header == EmptyView {
         self.form = form
         self.field = field
         self.group = group
-        self.settings = settings
         self.conclusion = conclusion
         header = { Header() }
         footer = { Footer() }
@@ -366,7 +350,7 @@ extension FieldView where Footer == EmptyView, Header == EmptyView {
 }
 
 #Preview("Field View") {
-    NavigationView {
+    NavigationStack {
         VStack {
             FieldView(
                 form: .medicalIntake23,

@@ -1,10 +1,11 @@
 #if canImport(SwiftUI)
 import SwiftUI
 
-struct Radio: View {
+struct RadioComponentView: View {
 
-    let radio: Settings.Radio
     let selected: Bool
+
+    @Environment(\.radioConfiguration) private var radio
 
     var body: some View {
         ZStack {
@@ -24,20 +25,18 @@ struct Radio: View {
     }
 }
 
-struct Radio_Previews: PreviewProvider {
-    static var previews: some View {
-        VStack {
-            Radio(
-                radio: Settings.Radio(),
-                selected: false,
-            )
+#Preview {
+    VStack {
+        RadioComponentView(
+            selected: false,
+        )
+        .frame(width: 20, height: 20)
 
-            Radio(
-                radio: Settings.Radio(),
-                selected: true,
-            )
-        }
+        RadioComponentView(
+            selected: true,
+        )
         .frame(width: 20, height: 20)
     }
+    .frame(width: 40, height: 60)
 }
 #endif

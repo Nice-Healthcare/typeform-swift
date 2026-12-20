@@ -7,10 +7,12 @@ struct RatingView: View {
 
     var state: Binding<ResponseState>
     var properties: Rating
-    var settings: Settings
     var validations: Validations?
 
     @State private var value: Int?
+
+    @Environment(\.typographyConfiguration) private var typography
+    @Environment(\.ratingConfiguration) private var ratingConfiguration
 
     private var grid: [GridItem] {
         (0 ..< properties.steps).map { _ in GridItem(.flexible()) }
@@ -52,8 +54,8 @@ struct RatingView: View {
                             .padding([.leading, .trailing], 6)
 
                         Text("\(step)")
-                            .font(settings.typography.promptFont)
-                            .foregroundColor(settings.typography.promptColor)
+                            .font(typography.promptFont)
+                            .foregroundColor(typography.promptColor)
                     }
                 }
                 .buttonStyle(.plain)
@@ -68,7 +70,7 @@ struct RatingView: View {
     }
 
     private func color(forStep step: Int) -> Color {
-        (value ?? 0) >= step ? settings.rating.theme.selectedForegroundColor : settings.rating.theme.unselectedForegroundColor
+        (value ?? 0) >= step ? ratingConfiguration.theme.selectedForegroundColor : ratingConfiguration.theme.unselectedForegroundColor
     }
 
     private func registerState() {
@@ -106,7 +108,6 @@ struct RatingView_Previews: PreviewProvider {
         RatingView(
             state: .constant(ResponseState()),
             properties: .preview,
-            settings: Settings(),
         )
     }
 }

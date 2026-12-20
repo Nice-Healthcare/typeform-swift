@@ -12,38 +12,34 @@ struct IntermittentChoiceButtonStyle: ButtonStyle {
 
     let style: IndicatorStyle
     let selected: Bool
-    let settings: Settings
 
-    init(style: IndicatorStyle = .radio, selected: Bool, settings: Settings) {
+    @Environment(\.buttonConfiguration) private var button
+    @Environment(\.typographyConfiguration) private var typography
+
+    init(style: IndicatorStyle = .radio, selected: Bool) {
         self.style = style
         self.selected = selected
-        self.settings = settings
     }
 
-    init(allowsMultipleSelection: Bool, selected: Bool, settings: Settings) {
+    init(allowsMultipleSelection: Bool, selected: Bool) {
         style = allowsMultipleSelection ? .checkbox : .radio
         self.selected = selected
-        self.settings = settings
     }
 
     private var backgroundColor: Color {
-        selected ? settings.button.theme.selectedBackgroundColor : settings.button.theme.unselectedBackgroundColor
+        selected ? button.theme.selectedBackgroundColor : button.theme.unselectedBackgroundColor
     }
 
     private var strokeColor: Color {
-        selected ? settings.button.theme.selectedStrokeColor : settings.button.theme.unselectedStrokeColor
+        selected ? button.theme.selectedStrokeColor : button.theme.unselectedStrokeColor
     }
 
     private var strokeWidth: Double {
-        selected ? settings.button.theme.selectedStrokeWidth : settings.button.theme.unselectedStrokeWidth
-    }
-
-    private var foregroundColor: Color {
-        settings.typography.bodyColor
+        selected ? button.theme.selectedStrokeWidth : button.theme.unselectedStrokeWidth
     }
 
     private var shape: RoundedRectangle {
-        RoundedRectangle(cornerRadius: settings.button.cornerRadius)
+        RoundedRectangle(cornerRadius: button.cornerRadius)
     }
 
     func makeBody(configuration: Configuration) -> some View {
@@ -51,13 +47,11 @@ struct IntermittentChoiceButtonStyle: ButtonStyle {
             Group {
                 switch style {
                 case .radio:
-                    Radio(
-                        radio: settings.radio,
+                    RadioComponentView(
                         selected: selected,
                     )
                 case .checkbox:
-                    Checkbox(
-                        checkbox: settings.checkbox,
+                    CheckboxComponentView(
                         selected: selected,
                     )
                 }
@@ -65,10 +59,10 @@ struct IntermittentChoiceButtonStyle: ButtonStyle {
             .frame(width: 20, height: 20)
 
             configuration.label
-                .font(settings.typography.bodyFont)
-                .foregroundColor(foregroundColor)
+                .font(typography.bodyFont)
+                .foregroundColor(typography.bodyColor)
         }
-        .padding(settings.button.padding)
+        .padding(button.padding)
         .background(
             backgroundColor.clipShape(shape),
         )
@@ -84,7 +78,6 @@ struct IntermittentChoiceButtonStyle_Previews: PreviewProvider {
             MultipleChoiceView(
                 state: .constant(ResponseState()),
                 properties: .preview_One,
-                settings: Settings(),
             )
             .padding()
         }
@@ -94,7 +87,6 @@ struct IntermittentChoiceButtonStyle_Previews: PreviewProvider {
             MultipleChoiceView(
                 state: .constant(ResponseState()),
                 properties: .preview_Many,
-                settings: Settings(),
             )
             .padding()
         }

@@ -6,8 +6,11 @@ import TypeformPreview
 struct UploadImageView: View {
 
     var upload: Upload
-    var settings: Settings
     var removeAction: () -> Void = {}
+
+    @Environment(\.radioConfiguration) private var radio
+    @Environment(\.typographyConfiguration) private var typography
+    @Environment(\.uploadConfiguration) private var uploadConfiguration
 
     private let padding = EdgeInsets(top: 8.0, leading: 8.0, bottom: 8.0, trailing: 8.0)
 
@@ -20,12 +23,11 @@ struct UploadImageView: View {
                         .resizable()
                         .aspectRatio(contentMode: .fit)
                         .clipShape(
-                            RoundedRectangle(cornerRadius: settings.upload.imageRadius),
+                            RoundedRectangle(cornerRadius: uploadConfiguration.imageRadius),
                         )
                         .padding(padding)
                 } else {
                     UploadPlaceholderView(
-                        settings: settings,
                         padding: padding,
                     )
                 }
@@ -35,12 +37,11 @@ struct UploadImageView: View {
                         .resizable()
                         .aspectRatio(contentMode: .fit)
                         .clipShape(
-                            RoundedRectangle(cornerRadius: settings.upload.imageRadius),
+                            RoundedRectangle(cornerRadius: uploadConfiguration.imageRadius),
                         )
                         .padding(padding)
                 } else {
                     UploadPlaceholderView(
-                        settings: settings,
                         padding: padding,
                     )
                 }
@@ -51,17 +52,17 @@ struct UploadImageView: View {
                 } label: {
                     Label("Remove", systemImage: "x.circle.fill")
                         .labelStyle(.iconOnly)
-                        .background(settings.radio.theme.selectedBackgroundColor)
-                        .foregroundStyle(settings.radio.theme.selectedForegroundColor)
+                        .background(radio.theme.selectedBackgroundColor)
+                        .foregroundStyle(radio.theme.selectedForegroundColor)
                         .clipShape(Circle())
                 }
                 .buttonStyle(.plain)
             }
-            .frame(maxWidth: settings.upload.imageMaxWidth)
+            .frame(maxWidth: uploadConfiguration.imageMaxWidth)
 
             Text(upload.fileName)
-                .font(settings.typography.captionFont)
-                .foregroundStyle(settings.typography.captionColor)
+                .font(typography.captionFont)
+                .foregroundStyle(typography.captionColor)
                 .padding(.leading, padding.leading)
         }
     }
@@ -69,11 +70,12 @@ struct UploadImageView: View {
 
 struct UploadPlaceholderView: View {
 
-    var settings: Settings
     var padding: EdgeInsets
 
+    @Environment(\.uploadConfiguration) private var upload
+
     private var glyphWidth: CGFloat {
-        if let width = settings.upload.imageMaxWidth {
+        if let width = upload.imageMaxWidth {
             width * 0.3
         } else {
             60
@@ -82,15 +84,15 @@ struct UploadPlaceholderView: View {
 
     var body: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: settings.upload.imageRadius)
+            RoundedRectangle(cornerRadius: upload.imageRadius)
                 .aspectRatio(contentMode: .fit)
-                .foregroundStyle(settings.upload.placeholderBackgroundColor)
+                .foregroundStyle(upload.placeholderBackgroundColor)
                 .padding(padding)
 
             Image(systemName: "doc.on.clipboard")
                 .resizable()
                 .aspectRatio(contentMode: .fit)
-                .foregroundStyle(settings.upload.placeholderForegroundColor)
+                .foregroundStyle(upload.placeholderForegroundColor)
                 .frame(width: glyphWidth)
         }
     }
@@ -104,7 +106,6 @@ struct UploadPlaceholderView: View {
             mimeType: "image/jpeg",
             fileName: "IMG_1234567890.jpg",
         ),
-        settings: Settings(),
     )
 }
 #endif

@@ -7,7 +7,6 @@ struct ShortTextView: View {
 
     var state: Binding<ResponseState>
     var properties: ShortText
-    var settings: Settings
     var validations: Validations?
     var focused: FocusState<Bool>.Binding
 
@@ -15,7 +14,7 @@ struct ShortTextView: View {
 
     var body: some View {
         TextField("", text: $value)
-            .fieldStyle(settings: settings)
+            .fieldStyle()
             .focused(focused)
             .onAppear {
                 registerState()
@@ -61,7 +60,6 @@ struct ShortTextView_Previews: PreviewProvider {
         ShortTextView(
             state: .constant(ResponseState()),
             properties: .preview,
-            settings: Settings(),
             focused: $focused,
         )
     }

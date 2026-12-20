@@ -7,10 +7,13 @@ struct OpinionScaleView: View {
 
     var state: Binding<ResponseState>
     var properties: OpinionScale
-    var settings: Settings
     var validations: Validations?
 
     @State private var value: Int?
+
+    @Environment(\.localizationConfiguration) private var localization
+    @Environment(\.presentationConfiguration) private var presentation
+    @Environment(\.typographyConfiguration) private var typography
 
     private var start: Int { properties.startAtOne ? 1 : 0 }
     private var end: Int { properties.startAtOne ? properties.steps : properties.steps - 1 }
@@ -19,11 +22,10 @@ struct OpinionScaleView: View {
         if let value {
             "\(value)"
         } else {
-            settings.localization.emptyChoice
+            localization.emptyChoice
         }
     }
 
-    private var grid: [GridItem] { (0 ..< 6).map { _ in GridItem(.flexible()) } }
     private var leadingLabel: String {
         if let labels = properties.labels {
             String(format: "%d: %@", start, labels.leading ?? "")
@@ -41,10 +43,10 @@ struct OpinionScaleView: View {
     }
 
     var body: some View {
-        VStack(alignment: .center, spacing: settings.presentation.contentVerticalSpacing) {
+        VStack(alignment: .center, spacing: presentation.contentVerticalSpacing) {
             Text(sliderValue)
-                .font(settings.typography.bodyFont)
-                .foregroundColor(settings.typography.bodyColor)
+                .font(typography.bodyFont)
+                .foregroundColor(typography.bodyColor)
 
             Slider(
                 value: Binding(
@@ -69,16 +71,16 @@ struct OpinionScaleView: View {
 
             HStack(alignment: .top) {
                 Text(leadingLabel)
-                    .font(settings.typography.captionFont)
-                    .foregroundColor(settings.typography.captionColor)
+                    .font(typography.captionFont)
+                    .foregroundColor(typography.captionColor)
                     .frame(width: 120, alignment: .leading)
 
                 Spacer()
                 // TODO: Handle Possible 'Center' Label
 
                 Text(trailingLabel)
-                    .font(settings.typography.captionFont)
-                    .foregroundColor(settings.typography.captionColor)
+                    .font(typography.captionFont)
+                    .foregroundColor(typography.captionColor)
                     .multilineTextAlignment(.trailing)
                     .frame(width: 120, alignment: .trailing)
             }
@@ -126,7 +128,6 @@ struct OpinionScaleView_Previews: PreviewProvider {
         OpinionScaleView(
             state: .constant(ResponseState()),
             properties: .preview,
-            settings: Settings(),
         )
     }
 }

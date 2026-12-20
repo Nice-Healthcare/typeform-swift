@@ -7,10 +7,11 @@ struct DropdownView: View {
 
     var state: Binding<ResponseState>
     var properties: Dropdown
-    var settings: Settings
     var validations: Validations?
 
     @State private var selected: Choice?
+
+    @Environment(\.localizationConfiguration) private var localization
 
     private var choices: [Choice] {
         var choices = properties.choices
@@ -25,7 +26,7 @@ struct DropdownView: View {
 
     var body: some View {
         Picker(selection: $selected) {
-            Text(settings.localization.emptyChoice)
+            Text(localization.emptyChoice)
                 .tag(Choice?.none)
 
             ForEach(choices) { choice in
@@ -33,10 +34,9 @@ struct DropdownView: View {
                     .tag(Choice?.some(choice))
             }
         } label: {
-            Text(selected?.label ?? settings.localization.emptyChoice)
+            Text(selected?.label ?? localization.emptyChoice)
         }
         .frame(maxWidth: .infinity, alignment: .trailing)
-        .fieldStyle(settings: settings)
         .onAppear {
             registerState()
         }
@@ -80,7 +80,6 @@ struct DropdownView_Previews: PreviewProvider {
         DropdownView(
             state: .constant(ResponseState()),
             properties: .preview,
-            settings: Settings(),
         )
     }
 }

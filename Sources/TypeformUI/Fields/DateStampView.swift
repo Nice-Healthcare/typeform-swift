@@ -7,32 +7,28 @@ struct DateStampView: View {
 
     var state: Binding<ResponseState>
     var properties: DateStamp
-    var settings: Settings
     var validations: Validations?
+    var required: Bool
 
     @State private var toggle: Bool = false
     @State private var value: Date = Date()
 
-    private var isOptional: Bool {
-        guard let required = validations?.required else {
-            return true
-        }
-
-        return !required
-    }
+    @Environment(\.localizationConfiguration) private var localization
+    @Environment(\.presentationConfiguration) private var presentation
+    @Environment(\.typographyConfiguration) private var typography
 
     var body: some View {
-        VStack(spacing: settings.presentation.contentVerticalSpacing) {
-            if isOptional {
+        VStack(spacing: presentation.contentVerticalSpacing) {
+            if !required {
                 Toggle(isOn: $toggle) {
-                    Text(settings.localization.nullDate)
-                        .font(settings.typography.promptFont)
-                        .foregroundColor(settings.typography.promptColor)
+                    Text(localization.nullDate)
+                        .font(typography.promptFont)
+                        .foregroundColor(typography.promptColor)
                 }
                 .tint(.accentColor)
             }
 
-            if !isOptional || !toggle {
+            if required || !toggle {
                 HStack {
                     DatePicker("", selection: $value, displayedComponents: .date)
                         .datePickerStyle(.graphical)
@@ -86,7 +82,7 @@ struct DateStampView_Previews: PreviewProvider {
         DateStampView(
             state: .constant(ResponseState()),
             properties: .preview,
-            settings: Settings(),
+            required: false,
         )
     }
 }

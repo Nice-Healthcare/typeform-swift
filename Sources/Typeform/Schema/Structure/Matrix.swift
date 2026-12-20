@@ -44,7 +44,7 @@ public struct Matrix: FieldContainer, Hashable, Sendable, Codable {
         questions.map(\.title)
     }
 
-    public var allow_multiple_selections: Bool {
+    public var allowMultipleSelections: Bool {
         guard case .multipleChoice(let multipleChoice) = fields.first?.properties else {
             return false
         }
@@ -54,5 +54,10 @@ public struct Matrix: FieldContainer, Hashable, Sendable, Codable {
 
     public var validations: Validations? {
         fields.first?.validations
+    }
+
+    @available(*, deprecated, renamed: "allowMultipleSelections")
+    public var allow_multiple_selections: Bool {
+        allowMultipleSelections
     }
 }

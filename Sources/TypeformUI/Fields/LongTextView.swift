@@ -7,27 +7,28 @@ struct LongTextView: View {
 
     var state: Binding<ResponseState>
     var properties: LongText
-    var settings: Settings
     var validations: Validations?
     var focused: FocusState<Bool>.Binding
 
     @State private var value: String = ""
 
-    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: settings.field.cornerRadius) }
+    @Environment(\.fieldConfiguration) private var field
+
+    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: field.cornerRadius) }
 
     var body: some View {
         ZStack {
-            settings.field.backgroundColor.clipShape(shape)
+            field.backgroundColor.clipShape(shape)
 
             if #available(iOS 16.0, macOS 13.0, *) {
                 TextEditor(text: $value)
                     .scrollContentBackground(.hidden)
-                    .padding(.horizontal, settings.field.horizontalInset)
-                    .padding(.vertical, settings.field.verticalInset)
+                    .padding(.horizontal, field.horizontalInset)
+                    .padding(.vertical, field.verticalInset)
             } else {
                 TextEditor(text: $value)
-                    .padding(.horizontal, settings.field.horizontalInset)
-                    .padding(.vertical, settings.field.verticalInset)
+                    .padding(.horizontal, field.horizontalInset)
+                    .padding(.vertical, field.verticalInset)
                     #if canImport(UIKit)
                     .onAppear {
                         UITextView.appearance().backgroundColor = .clear
@@ -41,7 +42,7 @@ struct LongTextView: View {
         .focused(focused)
         .frame(idealHeight: 200, maxHeight: 200)
         .overlay(
-            shape.stroke(settings.field.strokeColor, lineWidth: settings.field.strokeWidth),
+            shape.stroke(field.strokeColor, lineWidth: field.strokeWidth),
         )
         .onAppear {
             registerState()
@@ -87,7 +88,6 @@ struct LongTextView_Previews: PreviewProvider {
         LongTextView(
             state: .constant(ResponseState()),
             properties: .preview,
-            settings: Settings(),
             focused: $focused,
         )
     }
