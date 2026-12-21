@@ -20,6 +20,9 @@ struct RankingView: View {
         VStack(alignment: .leading, spacing: presentation.contentVerticalSpacing) {
             ForEach(rank) { choice in
                 HStack {
+                    #if os(tvOS) || os(watchOS)
+                    #warning("TODO: tvOS & watchOS non-menu solutions")
+                    #else
                     Menu {
                         ForEach(range, id: \.self) { index in
                             Button {
@@ -35,6 +38,7 @@ struct RankingView: View {
                             Image(systemName: "chevron.down")
                         }
                     }
+                    #endif
 
                     Text(choice.label)
                 }
@@ -75,7 +79,7 @@ struct RankingView: View {
     }
 }
 
-@available(macOS 14.0, iOS 17.0, *)
+@available(macOS 14.0, iOS 17.0, tvOS 17.0, watchOS 10.0, *)
 #Preview {
     @Previewable @State var value: ResponseValue?
     ScrollView {

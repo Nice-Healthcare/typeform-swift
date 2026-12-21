@@ -42,7 +42,7 @@ struct EmailView: View {
     }
 }
 
-@available(macOS 14.0, iOS 17.0, *)
+@available(macOS 14.0, iOS 17.0, tvOS 17.0, watchOS 10.0, *)
 #Preview {
     @Previewable @State var value: ResponseValue?
     @FocusState var focused: Bool
