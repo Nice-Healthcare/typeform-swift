@@ -76,7 +76,7 @@ struct IntermittentChoiceButtonStyle_Previews: PreviewProvider {
     static var previews: some View {
         ScrollView {
             MultipleChoiceView(
-                state: .constant(ResponseState()),
+                value: .constant(nil),
                 properties: .preview_One,
             )
             .padding()
@@ -85,7 +85,7 @@ struct IntermittentChoiceButtonStyle_Previews: PreviewProvider {
 
         ScrollView {
             MultipleChoiceView(
-                state: .constant(ResponseState()),
+                value: .constant(nil),
                 properties: .preview_Many,
             )
             .padding()

@@ -12,10 +12,11 @@ struct FieldView<Header: View, Footer: View>: View {
     let header: () -> Header
     let footer: () -> Footer
 
-    @State private var responseState: ResponseState
+    @State private var responseValue: ResponseValue?
     @State private var responses: Responses
     @State private var next: Position?
     @State private var cancel: Bool = false
+    @State private var invalid: Bool = false
     @FocusState private var focused: Bool
 
     @Environment(\.callToActionConfiguration) private var callToAction
@@ -49,8 +50,8 @@ struct FieldView<Header: View, Footer: View>: View {
         self.conclusion = conclusion
         self.header = header
         self.footer = footer
-        _responseState = .init(initialValue: ResponseState(for: field, given: responses))
-        _responses = .init(initialValue: responses)
+        _responseValue = State(initialValue: responses[field.ref])
+        _responses = State(initialValue: responses)
     }
 
     var body: some View {
@@ -76,107 +77,116 @@ struct FieldView<Header: View, Footer: View>: View {
                         }
 
                         switch field.properties {
-                        case .checkbox(let checkbox):
-                            #warning("TODO: Checkbox")
-                            Text("Unsupported Field Type")
+                        case .checkbox(let properties):
+                            CheckboxView(
+                                value: $responseValue,
+                                properties: properties,
+                            )
                         case .date(let properties):
                             DateStampView(
-                                state: $responseState,
+                                value: $responseValue,
                                 properties: properties,
-                                validations: field.validations,
                                 required: field.validations?.required ?? false,
                             )
                         case .dropdown(let properties):
                             DropdownView(
-                                state: $responseState,
+                                value: $responseValue,
                                 properties: properties,
-                                validations: field.validations,
                             )
                         case .email(let properties):
-                            #warning("TODO: Email")
-                            Text("Unsupported Field Type")
+                            EmailView(
+                                value: $responseValue,
+                                properties: properties,
+                                focused: $focused,
+                            )
                         case .fileUpload(let properties):
                             FileUploadView(
-                                state: $responseState,
+                                value: $responseValue,
                                 properties: properties,
-                                validations: field.validations,
                             )
                         case .group:
                             EmptyView()
                         case .inlineGroup(let properties):
-                            #warning("TODO: InlineGroup")
-                            Text("Unsupported Field Type")
+                            InlineGroupView(
+                                value: $responseValue,
+                                properties: properties,
+                                focused: $focused,
+                            )
                         case .legal(let properties):
-                            #warning("TODO: Legal")
-                            Text("Unsupported Field Type")
+                            LegalView(
+                                value: $responseValue,
+                                properties: properties,
+                            )
                         case .longText(let properties):
                             LongTextView(
-                                state: $responseState,
+                                value: $responseValue,
                                 properties: properties,
-                                validations: field.validations,
                                 focused: $focused,
                             )
                         case .matrix(let properties):
-                            // Note `properties.validations` as `Matrix` utilize their `fields` validations.
                             MatrixView(
-                                state: $responseState,
+                                value: $responseValue,
                                 properties: properties,
-                                validations: properties.validations,
                             )
                         case .multipleChoice(let properties):
                             MultipleChoiceView(
-                                state: $responseState,
+                                value: $responseValue,
                                 properties: properties,
-                                validations: field.validations,
                             )
                         case .netPromoterScore(let properties):
-                            #warning("TODO: NetPromoterScore")
-                            Text("Unsupported Field Type")
+                            NetPromoterScoreView(
+                                value: $responseValue,
+                                properties: properties,
+                            )
                         case .number(let properties):
                             NumberView(
-                                state: $responseState,
+                                value: $responseValue,
                                 properties: properties,
-                                validations: field.validations,
                             )
                         case .opinionScale(let properties):
                             OpinionScaleView(
-                                state: $responseState,
+                                value: $responseValue,
                                 properties: properties,
-                                validations: field.validations,
+                            )
+                        case .phoneNumber(let properties):
+                            PhoneNumberView(
+                                value: $responseValue,
+                                properties: properties,
+                                focused: $focused,
                             )
                         case .pictureChoice(let properties):
-                            #warning("TODO: PictureChoice")
-                            Text("Unsupported Field Type")
-                        case .phoneNumber(let properties):
-                            #warning("TODO: PhoneNumber")
-                            Text("Unsupported Field Type")
+                            PictureChoiceView(
+                                value: $responseValue,
+                                properties: properties,
+                            )
                         case .ranking(let properties):
-                            #warning("TODO: Ranking")
-                            // note - presented with a 'clear all' (aka reset) option.
-                            Text("Unsupported Field Type")
+                            RankingView(
+                                value: $responseValue,
+                                properties: properties,
+                            )
                         case .rating(let properties):
                             RatingView(
-                                state: $responseState,
+                                value: $responseValue,
                                 properties: properties,
-                                validations: field.validations,
                             )
                         case .shortText(let properties):
                             ShortTextView(
-                                state: $responseState,
+                                value: $responseValue,
                                 properties: properties,
-                                validations: field.validations,
                                 focused: $focused,
                             )
                         case .statement:
                             EmptyView()
                         case .website(let properties):
-                            #warning("TODO: Website")
-                            Text("Unsupported Field Type")
+                            WebsiteView(
+                                value: $responseValue,
+                                properties: properties,
+                                focused: $focused,
+                            )
                         case .yesNo(let properties):
                             YesNoView(
-                                state: $responseState,
+                                value: $responseValue,
                                 properties: properties,
-                                validations: field.validations,
                             )
                         }
                     }
@@ -208,12 +218,11 @@ struct FieldView<Header: View, Footer: View>: View {
         #if !os(tvOS) && !os(visionOS)
         .scrollDismissesKeyboard(.interactively)
         #endif
-        .onAppear {
-            determineNext()
+        .task {
+            validate()
         }
-        .onChange(of: responseState) { newValue in
-            responses[field.ref] = newValue.response
-            determineNext()
+        .onChange(of: responseValue) { newValue in
+            validate()
         }
         .toolbar {
             ToolbarItemGroup(placement: .primaryAction) {
@@ -247,6 +256,27 @@ struct FieldView<Header: View, Footer: View>: View {
         } message: {
             Text(localization.abandonConfirmationMessage)
         }
+    }
+
+    private func validate() {
+        responses[field.ref] = responseValue
+        let required = field.validations?.required ?? false
+
+        if let responseValue {
+            var fieldResponse = Responses()
+            fieldResponse[field.ref] = responseValue
+
+            do {
+                try form.validate(responses: fieldResponse)
+                invalid = false
+            } catch {
+                invalid = true
+            }
+        } else {
+            invalid = required ? true : false
+        }
+
+        determineNext()
     }
 
     private func determineNext() {
@@ -285,7 +315,7 @@ struct FieldView<Header: View, Footer: View>: View {
         } label: {
             Text(nextTitle)
         }
-        .disabled(next == nil || responseState.invalid)
+        .disabled(next == nil || invalid)
     }
 }
 
@@ -304,8 +334,8 @@ extension FieldView where Footer == EmptyView {
         self.conclusion = conclusion
         self.header = header
         footer = { Footer() }
-        _responseState = .init(initialValue: ResponseState(for: field, given: responses))
-        _responses = .init(initialValue: responses)
+        _responseValue = State(initialValue: responses[field.ref])
+        _responses = State(initialValue: responses)
     }
 }
 
@@ -324,8 +354,8 @@ extension FieldView where Header == EmptyView {
         self.conclusion = conclusion
         header = { Header() }
         self.footer = footer
-        _responseState = .init(initialValue: ResponseState(for: field, given: responses))
-        _responses = .init(initialValue: responses)
+        _responseValue = State(initialValue: responses[field.ref])
+        _responses = State(initialValue: responses)
     }
 }
 
@@ -344,8 +374,8 @@ extension FieldView where Footer == EmptyView, Header == EmptyView {
         self.conclusion = conclusion
         header = { Header() }
         footer = { Footer() }
-        _responseState = .init(initialValue: ResponseState(for: field, given: responses))
-        _responses = .init(initialValue: responses)
+        _responseValue = State(initialValue: responses[field.ref])
+        _responses = State(initialValue: responses)
     }
 }
 

@@ -5,9 +5,8 @@ import TypeformPreview
 
 struct YesNoView: View {
 
-    var state: Binding<ResponseState>
+    var value: Binding<ResponseValue?>
     var properties: YesNo
-    var validations: Validations?
 
     @State private var selected: Bool?
 
@@ -38,50 +37,30 @@ struct YesNoView: View {
                 selected: selected == false,
             ))
         }
-        .onAppear {
-            registerState()
+        .task {
+            switch value.wrappedValue {
+            case .bool(let bool):
+                selected = bool
+            default:
+                selected = nil
+            }
         }
-        .onChange(of: selected) { _ in
-            updateState()
+        .onChange(of: selected) { newValue in
+            if let newValue {
+                value.wrappedValue = .bool(newValue)
+            } else {
+                value.wrappedValue = nil
+            }
         }
-    }
-
-    private func registerState() {
-        switch state.wrappedValue.response {
-        case .bool(let bool):
-            selected = bool
-        default:
-            selected = nil
-        }
-
-        updateState()
-    }
-
-    private func updateState() {
-        var state = state.wrappedValue
-
-        if let response = selected {
-            state.response = .bool(response)
-        } else {
-            state.response = nil
-        }
-
-        if let validations, validations.required {
-            state.invalid = selected == nil
-        } else {
-            state.invalid = false
-        }
-
-        self.state.wrappedValue = state
     }
 }
 
-struct YesNoView_Previews: PreviewProvider {
-    static var previews: some View {
-        YesNoView(
-            state: .constant(ResponseState()),
-            properties: .preview,
-        )
-    }
+@available(macOS 14.0, iOS 17.0, *)
+#Preview {
+    @Previewable @State var value: ResponseValue?
+    YesNoView(
+        value: $value,
+        properties: .preview,
+    )
 }
 #endif

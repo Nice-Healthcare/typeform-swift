@@ -5,9 +5,8 @@ import TypeformPreview
 
 struct MatrixView: View {
 
-    var state: Binding<ResponseState>
+    var value: Binding<ResponseValue?>
     var properties: Matrix
-    var validations: Validations?
 
     @State private var selections: [Reference: [Choice]] = [:]
 
@@ -62,53 +61,31 @@ struct MatrixView: View {
             }
         }
         .onAppear {
-            registerState()
-        }
-        .onChange(of: selections) { _ in
-            updateState()
-        }
-    }
-
-    private func registerState() {
-        switch state.wrappedValue.response {
-        case .choicesByReference(let dictionary):
-            selections = dictionary
-        default:
-            selections = properties.questions.reduce(into: [Reference: [Choice]]()) { partialResult, iteration in
-                partialResult.updateValue([], forKey: iteration.ref)
+            switch value.wrappedValue {
+            case .choicesByReference(let dictionary):
+                selections = dictionary
+            default:
+                selections = properties.questions.reduce(into: [Reference: [Choice]]()) { partialResult, iteration in
+                    partialResult.updateValue([], forKey: iteration.ref)
+                }
             }
         }
-
-        updateState()
-    }
-
-    private func updateState() {
-        var state = state.wrappedValue
-
-        if selections.values.contains(where: { !$0.isEmpty }) {
-            state.response = .choicesByReference(selections)
-        } else {
-            state.response = nil
-        }
-
-        if let validations, validations.required {
-            if properties.allow_multiple_selections {
-                state.invalid = selections.values.contains(where: \.isEmpty)
+        .onChange(of: selections) { newValue in
+            if newValue.values.contains(where: { !$0.isEmpty }) {
+                value.wrappedValue = .choicesByReference(newValue)
             } else {
-                state.invalid = selections.values.contains(where: { $0.count != 1 })
+                value.wrappedValue = nil
             }
-        } else {
-            state.invalid = false
         }
-
-        self.state.wrappedValue = state
     }
 }
 
+@available(macOS 14.0, iOS 17.0, *)
 #Preview {
+    @Previewable @State var value: ResponseValue?
     ScrollView {
         MatrixView(
-            state: .constant(ResponseState()),
+            value: $value,
             properties: {
                 let form = try! Bundle.typeformPreview.decode(Typeform.Form.self, forResource: "MatrixExample")
                 let field = form.field(withId: "3LifzqG22m1P")!

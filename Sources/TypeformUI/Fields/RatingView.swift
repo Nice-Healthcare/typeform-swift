@@ -5,11 +5,10 @@ import TypeformPreview
 
 struct RatingView: View {
 
-    var state: Binding<ResponseState>
+    var value: Binding<ResponseValue?>
     var properties: Rating
-    var validations: Validations?
 
-    @State private var value: Int?
+    @State private var rating: Int?
 
     @Environment(\.typographyConfiguration) private var typography
     @Environment(\.ratingConfiguration) private var ratingConfiguration
@@ -40,14 +39,14 @@ struct RatingView: View {
         LazyVGrid(columns: grid) {
             ForEach(range, id: \.self) { step in
                 Button {
-                    if value == step {
-                        value = nil
+                    if rating == step {
+                        rating = nil
                     } else {
-                        value = step
+                        rating = step
                     }
                 } label: {
                     VStack(alignment: .center) {
-                        Image(systemName: (value ?? 0) >= step ? filledImage : outlinedImage)
+                        Image(systemName: (rating ?? 0) >= step ? filledImage : outlinedImage)
                             .resizable()
                             .aspectRatio(contentMode: .fit)
                             .foregroundColor(color(forStep: step))
@@ -61,54 +60,35 @@ struct RatingView: View {
                 .buttonStyle(.plain)
             }
         }
-        .onAppear {
-            registerState()
+        .task {
+            switch value.wrappedValue {
+            case .int(let int):
+                rating = int
+            default:
+                rating = nil
+            }
         }
-        .onChange(of: value) { _ in
-            updateState()
+        .onChange(of: rating) { newValue in
+            if let newValue {
+                value.wrappedValue = .int(newValue)
+            } else {
+                value.wrappedValue = nil
+            }
         }
     }
 
     private func color(forStep step: Int) -> Color {
-        (value ?? 0) >= step ? ratingConfiguration.theme.selectedForegroundColor : ratingConfiguration.theme.unselectedForegroundColor
-    }
-
-    private func registerState() {
-        switch state.wrappedValue.response {
-        case .int(let int):
-            value = int
-        default:
-            value = nil
-        }
-
-        updateState()
-    }
-
-    private func updateState() {
-        var state = state.wrappedValue
-
-        if let response = value {
-            state.response = .int(response)
-        } else {
-            state.response = nil
-        }
-
-        if let validations, validations.required {
-            state.invalid = value == nil
-        } else {
-            state.invalid = false
-        }
-
-        self.state.wrappedValue = state
+        (rating ?? 0) >= step ? ratingConfiguration.theme.selectedForegroundColor : ratingConfiguration.theme.unselectedForegroundColor
     }
 }
 
-struct RatingView_Previews: PreviewProvider {
-    static var previews: some View {
-        RatingView(
-            state: .constant(ResponseState()),
-            properties: .preview,
-        )
-    }
+@available(macOS 14.0, iOS 17.0, *)
+#Preview {
+    @Previewable @State var value: ResponseValue?
+    RatingView(
+        value: $value,
+        properties: .preview,
+    )
+    .padding()
 }
 #endif

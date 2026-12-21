@@ -5,9 +5,8 @@ import TypeformPreview
 
 struct DropdownView: View {
 
-    var state: Binding<ResponseState>
+    var value: Binding<ResponseValue?>
     var properties: Dropdown
-    var validations: Validations?
 
     @State private var selected: Choice?
 
@@ -37,50 +36,31 @@ struct DropdownView: View {
             Text(selected?.label ?? localization.emptyChoice)
         }
         .frame(maxWidth: .infinity, alignment: .trailing)
-        .onAppear {
-            registerState()
+        .fieldStyle()
+        .task {
+            switch value.wrappedValue {
+            case .choice(let choice):
+                selected = choice
+            default:
+                selected = nil
+            }
         }
-        .onChange(of: selected) { _ in
-            updateState()
+        .onChange(of: selected) { newValue in
+            if let newValue {
+                value.wrappedValue = .choice(newValue)
+            } else {
+                value.wrappedValue = nil
+            }
         }
-    }
-
-    private func registerState() {
-        switch state.wrappedValue.response {
-        case .choice(let choice):
-            selected = choice
-        default:
-            selected = nil
-        }
-
-        updateState()
-    }
-
-    private func updateState() {
-        var state = state.wrappedValue
-
-        if let choice = selected {
-            state.response = .choice(choice)
-        } else {
-            state.response = nil
-        }
-
-        if let validations, validations.required {
-            state.invalid = selected == nil
-        } else {
-            state.invalid = false
-        }
-
-        self.state.wrappedValue = state
     }
 }
 
-struct DropdownView_Previews: PreviewProvider {
-    static var previews: some View {
-        DropdownView(
-            state: .constant(ResponseState()),
-            properties: .preview,
-        )
-    }
+@available(macOS 14.0, iOS 17.0, *)
+#Preview {
+    @Previewable @State var value: ResponseValue?
+    DropdownView(
+        value: $value,
+        properties: .preview,
+    )
 }
 #endif
