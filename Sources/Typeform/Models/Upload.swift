@@ -22,10 +22,10 @@ public struct Upload: Hashable, Codable, Sendable {
     public let fileName: String
 
     public init(
-        bytes: Data,
-        path: Path,
-        mimeType: String,
-        fileName: String,
+        bytes: Data = Data(),
+        path: Path = .camera,
+        mimeType: String = "",
+        fileName: String = "",
     ) {
         self.bytes = bytes
         self.path = path

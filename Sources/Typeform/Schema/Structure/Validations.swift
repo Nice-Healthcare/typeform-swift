@@ -1,3 +1,9 @@
+#if canImport(FoundationEssentials)
+import FoundationEssentials
+#else
+import Foundation
+#endif
+
 public struct Validations: Hashable, Sendable {
     public let required: Bool
     public let maxLength: Int?
@@ -44,6 +50,37 @@ public struct Validations: Hashable, Sendable {
             }
 
             return try Regex(regularExpression)
+        }
+    }
+
+    var minDate: Date? {
+        get throws {
+            guard let dateMin else {
+                return nil
+            }
+
+            guard dateMin != "today" else {
+                return Calendar(identifier: .gregorian).startOfDay(for: Date())
+            }
+
+            return try Date(dateMin, strategy: Date.ISO8601FormatStyle.yearMonthDayDate.parseStrategy)
+        }
+    }
+
+    var maxDate: Date? {
+        get throws {
+            guard let dateMax else {
+                return nil
+            }
+
+            guard dateMax != "today" else {
+                // ~End of day
+                return Calendar(identifier: .gregorian)
+                    .startOfDay(for: Date())
+                    .advanced(by: 86399)
+            }
+
+            return try Date(dateMax, strategy: Date.ISO8601FormatStyle.yearMonthDayDate.parseStrategy)
         }
     }
 }

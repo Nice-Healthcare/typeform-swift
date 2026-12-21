@@ -31,6 +31,12 @@ public struct Dropdown: Hashable, Sendable {
         self.randomize = randomize
         alphabetical = alphabetical_order
     }
+
+    func validate(_ value: Choice, validations: Validations?) throws(FieldValidationError) {
+        guard choices.contains(where: { $0.id == value.id }) else {
+            throw .responseInvalid
+        }
+    }
 }
 
 extension Dropdown: Codable {

@@ -16,6 +16,18 @@ public struct Ranking: Hashable, Sendable {
         self.randomize = randomize
         self.allowMultipleSelection = allowMultipleSelection
     }
+
+    func validate(_ value: [Choice]) throws(FieldValidationError) {
+        guard value.count == choices.count else {
+            throw .responseInvalid
+        }
+
+        for choice in value {
+            if !choices.map(\.id).contains(choice.id) {
+                throw .responseInvalid
+            }
+        }
+    }
 }
 
 extension Ranking: Codable {

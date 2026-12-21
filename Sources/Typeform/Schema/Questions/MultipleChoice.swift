@@ -1,3 +1,4 @@
+#warning("TODO: Handle 'None' & 'Other' Options")
 public struct MultipleChoice: Hashable, Sendable {
     public let choices: [Choice]
     public let description: String?
@@ -40,7 +41,7 @@ public struct MultipleChoice: Hashable, Sendable {
         allow_multiple_selection: Bool = false,
         allow_other_choice: Bool = false,
         vertical_alignment: Bool = false,
-        description: String? = nil,
+        description: String?,
     ) {
         self.choices = choices
         self.randomize = randomize
@@ -49,6 +50,24 @@ public struct MultipleChoice: Hashable, Sendable {
         allowNoneOfTheAbove = false
         verticalAlignment = vertical_alignment
         self.description = description
+    }
+
+    func validate(_ value: [Choice], validations: Validations?) throws(FieldValidationError) {
+        let required = validations?.required ?? false
+
+        if required, value.isEmpty {
+            throw .responseInvalid
+        }
+
+        if value.count > 1, !allowMultipleSelection {
+            throw .responseInvalid
+        }
+
+        for choice in value {
+            guard choices.map(\.id).contains(choice.id) else {
+                throw .responseInvalid
+            }
+        }
     }
 }
 

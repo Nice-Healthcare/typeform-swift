@@ -9,4 +9,13 @@ public struct Checkbox: Hashable, Sendable, Codable {
         self.description = description
         self.choices = choices
     }
+
+    func validate(_ value: Bool, validations: Validations?) throws(FieldValidationError) {
+        let required = validations?.required ?? false
+
+        // Checkbox, when required, must have a `true` value
+        guard value, required else {
+            throw .responseInvalid
+        }
+    }
 }

@@ -36,4 +36,10 @@ public struct Rating: Hashable, Codable, Sendable {
         self.steps = steps
         self.description = description
     }
+
+    func validate(_ value: Int) throws(FieldValidationError) {
+        if value > steps {
+            throw .responseInvalid
+        }
+    }
 }

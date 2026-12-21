@@ -52,12 +52,40 @@ public struct Matrix: FieldContainer, Hashable, Sendable, Codable {
         return multipleChoice.allowMultipleSelection
     }
 
+    @available(*, deprecated, renamed: "allowMultipleSelections")
+    public var allow_multiple_selections: Bool {
+        allowMultipleSelections
+    }
+
     public var validations: Validations? {
         fields.first?.validations
     }
 
-    @available(*, deprecated, renamed: "allowMultipleSelections")
-    public var allow_multiple_selections: Bool {
-        allowMultipleSelections
+    func validate(_ value: [Reference: [Choice]]) throws(FieldValidationError) {
+        if allowMultipleSelections {
+            if value.values.contains(where: \.isEmpty) {
+                throw .responseInvalid
+            }
+        } else {
+            if value.values.contains(where: { $0.count != 1 }) {
+                throw .responseInvalid
+            }
+        }
+
+        for (key, choices) in value {
+            guard let field = fields.first(where: { $0.ref == key }) else {
+                throw .responseInvalid
+            }
+
+            guard case .multipleChoice(let multipleChoice) = field.properties else {
+                throw .responseInvalid
+            }
+
+            for choice in choices {
+                guard multipleChoice.choices.map(\.id).contains(choice.id) else {
+                    throw .responseInvalid
+                }
+            }
+        }
     }
 }
