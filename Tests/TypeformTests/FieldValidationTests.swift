@@ -13,7 +13,7 @@ struct FieldValidationTests {
 
     /// Verify that fields representing a 'field container' (group/inlineGroup) or statement
     /// should not have a response.
-    @Test func `Response Unexpected Validation`() throws {
+    @Test func `Response Unexpected Validation`() {
         var field = Field(
             type: .group,
             properties: .group(Group()),
@@ -110,7 +110,7 @@ struct FieldValidationTests {
         _ type: Field.Kind,
         _ properties: Field.Properties,
         _ responseValue: ResponseValue,
-    ) throws {
+    ) {
         let field = Field(
             type: type,
             properties: properties,
