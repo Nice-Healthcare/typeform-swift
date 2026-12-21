@@ -23,7 +23,7 @@ public struct Upload: Hashable, Codable, Sendable {
 
     public init(
         bytes: Data = Data(),
-        path: Path = .camera,
+        path: Path = .photoLibrary,
         mimeType: String = "",
         fileName: String = "",
     ) {
