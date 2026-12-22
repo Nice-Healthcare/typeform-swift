@@ -38,7 +38,7 @@ public struct FormView<Header: View, Footer: View>: View {
     }
 
     public var body: some View {
-        NavigationView {
+        NavigationStack {
             ZStack {
                 if let position = try? form.firstPosition(skipWelcomeScreen: settings.presentation.skipWelcomeScreen, given: responses) {
                     switch position {
@@ -46,7 +46,6 @@ public struct FormView<Header: View, Footer: View>: View {
                         ScreenView(
                             form: form,
                             screen: screen,
-                            settings: settings,
                             responses: responses,
                             conclusion: conclusion,
                             header: header,
@@ -57,7 +56,6 @@ public struct FormView<Header: View, Footer: View>: View {
                             form: form,
                             field: field,
                             group: group,
-                            settings: settings,
                             responses: responses,
                             conclusion: conclusion,
                             header: header,
@@ -67,7 +65,6 @@ public struct FormView<Header: View, Footer: View>: View {
                 } else {
                     RejectedView(
                         form: form,
-                        settings: settings,
                         responses: responses,
                         conclusion: conclusion,
                     )
@@ -77,9 +74,16 @@ public struct FormView<Header: View, Footer: View>: View {
             .navigationBarTitleDisplayMode(.inline)
             #endif
         }
-        #if os(iOS)
-        .navigationViewStyle(.stack)
-        #endif
+        .environment(\.buttonConfiguration, settings.button)
+        .environment(\.callToActionConfiguration, settings.callToAction)
+        .environment(\.checkboxConfiguration, settings.checkbox)
+        .environment(\.fieldConfiguration, settings.field)
+        .environment(\.presentationConfiguration, settings.presentation)
+        .environment(\.radioConfiguration, settings.radio)
+        .environment(\.ratingConfiguration, settings.rating)
+        .environment(\.localizationConfiguration, settings.localization)
+        .environment(\.typographyConfiguration, settings.typography)
+        .environment(\.uploadConfiguration, settings.upload)
     }
 }
 

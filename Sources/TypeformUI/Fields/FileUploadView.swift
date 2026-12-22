@@ -8,19 +8,20 @@ struct FileUploadView: View {
 
     var state: Binding<ResponseState>
     var properties: FileUpload
-    var settings: Settings
     var validations: Validations?
 
     @State private var value: Upload?
     @State private var path: Upload.Path?
     @State private var error: (any Error)?
 
+    @Environment(\.localizationConfiguration) private var localization
+    @Environment(\.presentationConfiguration) private var presentation
+
     var body: some View {
-        VStack(spacing: settings.presentation.contentVerticalSpacing) {
+        VStack(spacing: presentation.contentVerticalSpacing) {
             if let value {
                 UploadImageView(
                     upload: value,
-                    settings: settings,
                 ) {
                     self.value = nil
                 }
@@ -31,30 +32,30 @@ struct FileUploadView: View {
                     Button {
                         path = .camera
                     } label: {
-                        Label(settings.localization.uploadCamera, systemImage: "camera")
+                        Label(localization.uploadCamera, systemImage: "camera")
                     }
                     #endif
                     Button {
                         path = .photoLibrary
                     } label: {
-                        Label(settings.localization.uploadPhotoLibrary, systemImage: "photo")
+                        Label(localization.uploadPhotoLibrary, systemImage: "photo")
                     }
                     Button {
                         path = .documents
                     } label: {
-                        Label(settings.localization.uploadDocument, systemImage: "folder")
+                        Label(localization.uploadDocument, systemImage: "folder")
                     }
                 } label: {
-                    Label(settings.localization.uploadAction, systemImage: "plus")
-                        .labelStyle(UploadLabelStyle(settings: settings))
+                    Label(localization.uploadAction, systemImage: "plus")
+                        .labelStyle(UploadLabelStyle())
                 }
                 .buttonStyle(.plain)
                 #elseif canImport(AppKit) && !targetEnvironment(macCatalyst)
                 Button {
                     selectFile()
                 } label: {
-                    Label(settings.localization.uploadAction, systemImage: "plus")
-                        .labelStyle(UploadLabelStyle(settings: settings))
+                    Label(localization.uploadAction, systemImage: "plus")
+                        .labelStyle(UploadLabelStyle())
                 }
                 .buttonStyle(.plain)
                 #else
@@ -178,7 +179,6 @@ struct FileUploadView: View {
     FileUploadView(
         state: .constant(ResponseState()),
         properties: FileUpload(description: nil),
-        settings: Settings(),
     )
 }
 #endif

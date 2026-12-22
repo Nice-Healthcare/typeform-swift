@@ -5,30 +5,24 @@ import TypeformPreview
 
 struct UploadLabelStyle: LabelStyle {
 
-    let settings: Settings
+    @Environment(\.buttonConfiguration) private var button
+    @Environment(\.typographyConfiguration) private var typography
+    @Environment(\.uploadConfiguration) private var upload
 
     private var backgroundColor: Color {
-        settings.upload.theme.unselectedBackgroundColor
+        upload.theme.unselectedBackgroundColor
     }
 
     private var strokeColor: Color {
-        settings.upload.theme.unselectedStrokeColor
+        upload.theme.unselectedStrokeColor
     }
 
     private var strokeWidth: Double {
-        settings.upload.theme.unselectedStrokeWidth
-    }
-
-    private var foregroundColor: Color {
-        settings.typography.bodyColor
+        upload.theme.unselectedStrokeWidth
     }
 
     private var shape: RoundedRectangle {
-        RoundedRectangle(cornerRadius: settings.upload.actionRadius)
-    }
-
-    init(settings: Settings) {
-        self.settings = settings
+        RoundedRectangle(cornerRadius: upload.actionRadius)
     }
 
     func makeBody(configuration: Configuration) -> some View {
@@ -36,10 +30,10 @@ struct UploadLabelStyle: LabelStyle {
             configuration.icon
             configuration.title
         }
-        .font(settings.typography.bodyFont)
-        .foregroundColor(foregroundColor)
+        .font(typography.bodyFont)
+        .foregroundColor(typography.bodyColor)
         .frame(maxWidth: .infinity)
-        .padding(settings.button.padding)
+        .padding(button.padding)
         .background(
             backgroundColor.clipShape(shape),
         )
@@ -52,11 +46,7 @@ struct UploadLabelStyle: LabelStyle {
 #Preview("Upload Label Style") {
     Button {} label: {
         Label("Add", systemImage: "plus")
-            .labelStyle(
-                UploadLabelStyle(
-                    settings: Settings(),
-                ),
-            )
+            .labelStyle(UploadLabelStyle())
     }
 }
 #endif

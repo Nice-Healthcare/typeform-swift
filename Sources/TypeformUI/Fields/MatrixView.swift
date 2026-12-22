@@ -7,20 +7,22 @@ struct MatrixView: View {
 
     var state: Binding<ResponseState>
     var properties: Matrix
-    var settings: Settings
     var validations: Validations?
 
     @State private var selections: [Reference: [Choice]] = [:]
 
+    @Environment(\.presentationConfiguration) private var presentation
+    @Environment(\.typographyConfiguration) private var typography
+
     var body: some View {
-        VStack(alignment: .leading, spacing: settings.presentation.contentVerticalSpacing) {
+        VStack(alignment: .leading, spacing: presentation.contentVerticalSpacing) {
             Grid {
                 GridRow {
                     Text("")
                     ForEach(properties.columns, id: \.self) { column in
                         Text(column)
-                            .font(settings.typography.bodyFont)
-                            .foregroundColor(settings.typography.bodyColor)
+                            .font(typography.bodyFont)
+                            .foregroundColor(typography.bodyColor)
                     }
                 }
 
@@ -29,14 +31,14 @@ struct MatrixView: View {
 
                     GridRow {
                         Text(iteration.title)
-                            .font(settings.typography.bodyFont)
-                            .foregroundColor(settings.typography.bodyColor)
+                            .font(typography.bodyFont)
+                            .foregroundColor(typography.bodyColor)
                             .frame(maxWidth: .infinity, alignment: .trailing)
 
                         ForEach(iteration.question.choices) { choice in
                             Button {
                                 var choices = selections[iteration.ref] ?? []
-                                if properties.allow_multiple_selections {
+                                if properties.allowMultipleSelections {
                                     if let index = choices.firstIndex(of: choice) {
                                         choices.remove(at: index)
                                     } else {
@@ -49,9 +51,8 @@ struct MatrixView: View {
                             } label: {}
                                 .buttonStyle(
                                     IntermittentChoiceButtonStyle(
-                                        allowsMultipleSelection: properties.allow_multiple_selections,
+                                        allowsMultipleSelection: properties.allowMultipleSelections,
                                         selected: selections[iteration.ref]?.contains(choice) ?? false,
-                                        settings: settings,
                                     ),
                                 )
                         }
@@ -117,7 +118,6 @@ struct MatrixView: View {
 
                 return matrix
             }(),
-            settings: Settings(),
         )
         .padding()
     }

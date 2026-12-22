@@ -6,9 +6,12 @@ import TypeformPreview
 struct RejectedView: View {
 
     let form: Typeform.Form
-    let settings: Settings
     let responses: Responses
     let conclusion: (Conclusion) -> Void
+
+    @Environment(\.callToActionConfiguration) private var callToAction
+    @Environment(\.localizationConfiguration) private var localization
+    @Environment(\.presentationConfiguration) private var presentation
 
     var body: some View {
         VStack(spacing: 0) {
@@ -21,40 +24,40 @@ struct RejectedView: View {
                         .foregroundColor(.accentColor)
                         .padding(.bottom, 40)
 
-                    if settings.presentation.layout == .inline {
+                    if presentation.layout == .inline {
                         Button {
                             conclusion(.rejected(responses))
                         } label: {
-                            Text(settings.localization.finish)
+                            Text(localization.finish)
                         }
                     }
                 }
-                .padding(settings.presentation.contentInsets)
+                .padding(presentation.contentInsets)
             }
 
-            if settings.presentation.layout == .callToAction {
-                VStack(spacing: settings.callToAction.verticalSpacing) {
+            if presentation.layout == .callToAction {
+                VStack(spacing: callToAction.verticalSpacing) {
                     Divider()
-                        .foregroundColor(settings.callToAction.dividerColor)
+                        .foregroundColor(callToAction.dividerColor)
 
                     Button {
                         conclusion(.rejected(responses))
                     } label: {
-                        Text(settings.localization.finish)
+                        Text(localization.finish)
                     }
-                    .padding(settings.callToAction.insets)
+                    .padding(callToAction.insets)
                 }
-                .background(settings.callToAction.backgroundColor)
+                .background(callToAction.backgroundColor)
             }
         }
-        .background(settings.presentation.backgroundColor)
+        .background(presentation.backgroundColor)
         .toolbar {
             ToolbarItemGroup(placement: .confirmationAction) {
-                if settings.presentation.layout == .navigation {
+                if presentation.layout == .navigation {
                     Button {
                         conclusion(.rejected(responses))
                     } label: {
-                        Label(settings.localization.finish, systemImage: "checkmark")
+                        Label(localization.finish, systemImage: "checkmark")
                     }
                 }
             }
@@ -62,16 +65,13 @@ struct RejectedView: View {
     }
 }
 
-struct RejectedView_Previews: PreviewProvider {
-    static var previews: some View {
-        NavigationView {
-            RejectedView(
-                form: .medicalIntake23,
-                settings: Settings(),
-                responses: [:],
-                conclusion: { _ in },
-            )
-        }
+#Preview {
+    NavigationStack {
+        RejectedView(
+            form: .medicalIntake23,
+            responses: [:],
+            conclusion: { _ in },
+        )
     }
 }
 #endif

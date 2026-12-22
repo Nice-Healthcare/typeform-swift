@@ -14,6 +14,7 @@ struct ContentView: View {
     @State private var recent: [String] = []
     @State private var skipWelcome: Bool = false
     @State private var skipEnding: Bool = false
+    @State private var layout: TypeformUI.Settings.Layout = .callToAction
     @State private var downloading: Bool = false
     @State private var downloadFailure: String?
     @State private var form: Typeform.Form?
@@ -26,6 +27,7 @@ struct ContentView: View {
     private var settings: TypeformUI.Settings {
         TypeformUI.Settings(
             presentation: TypeformUI.Settings.Presentation(
+                layout: layout,
                 skipWelcomeScreen: skipWelcome,
                 skipEndingScreen: skipEnding,
             ),
@@ -85,23 +87,30 @@ struct ContentView: View {
 
                     Toggle("Skip Ending", isOn: $skipEnding)
 
-                    HStack {
-                        Picker(selection: $languageCode) {
-                            Text("Default \(form?.settings.language ?? "N/A")")
-                                .tag(Locale.LanguageCode?.none)
+                    Picker(selection: $layout) {
+                        ForEach(TypeformUI.Settings.Layout.allCases, id: \.self) { element in
+                            Text(String(describing: element))
+                                .tag(element)
+                        }
+                    } label: {
+                        Text("Layout")
+                    }
 
-                            if let languageCodes = form?.settings.translationLanguageCodes {
-                                ForEach(languageCodes, id: \.self) { code in
-                                    Text(code.identifier)
-                                        .tag(Locale.LanguageCode?.some(code))
-                                }
+                    Picker(selection: $languageCode) {
+                        Text("Default \(form?.settings.language ?? "N/A")")
+                            .tag(Locale.LanguageCode?.none)
+
+                        if let languageCodes = form?.settings.translationLanguageCodes {
+                            ForEach(languageCodes, id: \.self) { code in
+                                Text(code.identifier)
+                                    .tag(Locale.LanguageCode?.some(code))
                             }
-                        } label: {
-                            Text("Language")
                         }
-                        .onChange(of: languageCode) { _, _ in
-                            translateSync()
-                        }
+                    } label: {
+                        Text("Language")
+                    }
+                    .onChange(of: languageCode) { _, _ in
+                        translateSync()
                     }
 
                     Button {

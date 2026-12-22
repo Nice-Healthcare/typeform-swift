@@ -1,6 +1,9 @@
 #if canImport(SwiftUI)
 import SwiftUI
 
+public typealias LocalizationConfiguration = Settings.Localization
+public typealias PresentationConfiguration = Settings.Presentation
+
 /// Control the layout behaviors and styling of a `Form` presentation.
 public struct Settings {
 
@@ -56,7 +59,7 @@ public struct Settings {
         }
     }
 
-    public enum Layout {
+    public enum Layout: Hashable, CaseIterable {
         case callToAction
         case navigation
         case inline
@@ -81,7 +84,7 @@ public struct Settings {
             backgroundColor: Color = .white,
             titleDescriptionVerticalSpacing: CGFloat = 30.0,
             descriptionContentVerticalSpacing: CGFloat = 30.0,
-            contentInsets: EdgeInsets = EdgeInsets(),
+            contentInsets: EdgeInsets = EdgeInsets(top: 15.0, leading: 15.0, bottom: 15.0, trailing: 15.0),
             contentVerticalSpacing: CGFloat = 15.0,
             showWelcomeImage: Bool = true,
             showEndingImage: Bool = true,

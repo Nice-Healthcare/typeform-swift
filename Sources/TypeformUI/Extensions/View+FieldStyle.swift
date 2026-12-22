@@ -3,35 +3,32 @@ import SwiftUI
 
 struct FieldStyleViewModifier: ViewModifier {
 
-    let settings: TypeformUI.Settings
+    @Environment(\.fieldConfiguration) private var field
 
-    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: settings.field.cornerRadius) }
+    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: field.cornerRadius) }
 
     func body(content: Content) -> some View {
         content
-            .padding(.horizontal, settings.field.horizontalInset)
-            .padding(.vertical, settings.field.verticalInset)
+            .padding(.horizontal, field.horizontalInset)
+            .padding(.vertical, field.verticalInset)
             .background(
-                settings.field.backgroundColor.clipShape(shape),
+                field.backgroundColor.clipShape(shape),
             )
             .overlay(
-                shape.stroke(settings.field.strokeColor, lineWidth: settings.field.strokeWidth),
+                shape.stroke(field.strokeColor, lineWidth: field.strokeWidth),
             )
     }
 }
 
 extension View {
-    func fieldStyle(settings: TypeformUI.Settings) -> some View {
-        modifier(FieldStyleViewModifier(settings: settings))
+    func fieldStyle() -> some View {
+        modifier(FieldStyleViewModifier())
     }
 }
 
-struct FieldStyleViewModifier_Previews: PreviewProvider {
-    static var previews: some View {
-        VStack {
-            Text("Elements")
-        }
-        .fieldStyle(settings: Settings())
+#Preview {
+    VStack {
+        Text("Elements")
     }
 }
 #endif

@@ -69,13 +69,12 @@ struct MyView: View {
             Text("Present Form")
         }
         .sheet(isPresented: $presentForm) {
-            NavigationView {
+            NavigationStack {
                 FormView(form: form) { conclusion in
                     presentForm = false
                     // handle conclusion
                 }
             }
-            .navigationViewStyle(.stack)
             .interactiveDismissDisabled()
         }
     }

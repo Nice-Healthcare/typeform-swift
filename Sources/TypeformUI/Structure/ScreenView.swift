@@ -7,13 +7,17 @@ struct ScreenView<Header: View, Footer: View>: View {
 
     let form: Typeform.Form
     let screen: any Screen
-    let settings: Settings
     let responses: Responses
     let conclusion: (Conclusion) -> Void
     let header: () -> Header
     let footer: () -> Footer
 
     @State private var next: Position?
+
+    @Environment(\.callToActionConfiguration) private var callToAction
+    @Environment(\.localizationConfiguration) private var localization
+    @Environment(\.presentationConfiguration) private var presentation
+    @Environment(\.typographyConfiguration) private var typography
 
     private var isWelcome: Bool {
         switch screen {
@@ -27,7 +31,6 @@ struct ScreenView<Header: View, Footer: View>: View {
     init(
         form: Typeform.Form,
         screen: any Screen,
-        settings: Settings,
         responses: Responses,
         conclusion: @escaping (Conclusion) -> Void,
         @ViewBuilder header: @escaping () -> Header,
@@ -35,7 +38,6 @@ struct ScreenView<Header: View, Footer: View>: View {
     ) {
         self.form = form
         self.screen = screen
-        self.settings = settings
         self.responses = responses
         self.conclusion = conclusion
         self.header = header
@@ -45,16 +47,16 @@ struct ScreenView<Header: View, Footer: View>: View {
     var body: some View {
         VStack(spacing: 0) {
             ScrollView {
-                VStack(alignment: .leading, spacing: settings.presentation.titleDescriptionVerticalSpacing) {
+                VStack(alignment: .leading, spacing: presentation.titleDescriptionVerticalSpacing) {
                     if let attachment = screen.attachment {
                         AttachmentView(attachment: attachment)
                     }
 
                     Text(screen.title)
-                        .font(settings.typography.titleFont)
-                        .foregroundColor(settings.typography.titleColor)
+                        .font(typography.titleFont)
+                        .foregroundColor(typography.titleColor)
 
-                    if settings.presentation.layout == .inline {
+                    if presentation.layout == .inline {
                         if let next {
                             navigation(next: next)
                         }
@@ -63,43 +65,43 @@ struct ScreenView<Header: View, Footer: View>: View {
                             Button {
                                 conclusion(.completed(responses, screen as! EndingScreen))
                             } label: {
-                                Text(settings.localization.finish)
+                                Text(localization.finish)
                             }
                         }
                     }
                 }
-                .padding(settings.presentation.contentInsets)
+                .padding(presentation.contentInsets)
             }
 
-            if settings.presentation.layout == .callToAction {
-                VStack(spacing: settings.callToAction.verticalSpacing) {
+            if presentation.layout == .callToAction {
+                VStack(spacing: callToAction.verticalSpacing) {
                     Divider()
-                        .foregroundColor(settings.callToAction.dividerColor)
+                        .foregroundColor(callToAction.dividerColor)
 
                     if let next {
                         navigation(next: next)
-                            .padding(settings.callToAction.insets)
+                            .padding(callToAction.insets)
                     }
 
                     if !isWelcome {
                         Button {
                             conclusion(.completed(responses, screen as! EndingScreen))
                         } label: {
-                            Text(settings.localization.finish)
+                            Text(localization.finish)
                         }
-                        .padding(settings.callToAction.insets)
+                        .padding(callToAction.insets)
                     }
                 }
-                .background(settings.callToAction.backgroundColor)
+                .background(callToAction.backgroundColor)
             }
         }
-        .background(settings.presentation.backgroundColor)
+        .background(presentation.backgroundColor)
         #if os(iOS)
         .navigationBarBackButtonHidden()
         #endif
         .onAppear {
             next = try? form.next(from: .screen(screen), given: responses)
-            if !isWelcome, settings.presentation.skipEndingScreen {
+            if !isWelcome, presentation.skipEndingScreen {
                 conclusion(.completed(responses, screen as! EndingScreen))
             }
         }
@@ -109,12 +111,12 @@ struct ScreenView<Header: View, Footer: View>: View {
                     Button {
                         conclusion(.canceled)
                     } label: {
-                        Label(settings.localization.exit, systemImage: "xmark")
+                        Label(localization.exit, systemImage: "xmark")
                     }
                     .buttonStyle(.borderless)
                 }
 
-                if settings.presentation.layout == .navigation {
+                if presentation.layout == .navigation {
                     if let next {
                         navigation(next: next)
                             .buttonStyle(.borderless)
@@ -124,7 +126,7 @@ struct ScreenView<Header: View, Footer: View>: View {
                         Button {
                             conclusion(.completed(responses, screen as! EndingScreen))
                         } label: {
-                            Label(settings.localization.finish, systemImage: "checkmark")
+                            Label(localization.finish, systemImage: "checkmark")
                         }
                     }
                 }
@@ -140,7 +142,6 @@ struct ScreenView<Header: View, Footer: View>: View {
                     form: form,
                     field: field,
                     group: group,
-                    settings: settings,
                     responses: responses,
                     conclusion: conclusion,
                     header: header,
@@ -150,7 +151,6 @@ struct ScreenView<Header: View, Footer: View>: View {
                 ScreenView(
                     form: form,
                     screen: screen,
-                    settings: settings,
                     responses: responses,
                     conclusion: conclusion,
                     header: header,
@@ -158,7 +158,7 @@ struct ScreenView<Header: View, Footer: View>: View {
                 )
             }
         } label: {
-            Text(screen.properties.button_text ?? settings.localization.next)
+            Text(screen.properties.button_text ?? localization.next)
         }
     }
 }
@@ -167,14 +167,12 @@ extension ScreenView where Footer == EmptyView {
     init(
         form: Typeform.Form,
         screen: any Screen,
-        settings: Settings,
         responses: Responses,
         conclusion: @escaping (Conclusion) -> Void,
         @ViewBuilder header: @escaping () -> Header,
     ) {
         self.form = form
         self.screen = screen
-        self.settings = settings
         self.responses = responses
         self.conclusion = conclusion
         self.header = header
@@ -186,14 +184,12 @@ extension ScreenView where Header == EmptyView {
     init(
         form: Typeform.Form,
         screen: any Screen,
-        settings: Settings,
         responses: Responses,
         conclusion: @escaping (Conclusion) -> Void,
         @ViewBuilder footer: @escaping () -> Footer,
     ) {
         self.form = form
         self.screen = screen
-        self.settings = settings
         self.responses = responses
         self.conclusion = conclusion
         header = { Header() }
@@ -205,13 +201,11 @@ extension ScreenView where Footer == EmptyView, Header == EmptyView {
     init(
         form: Typeform.Form,
         screen: any Screen,
-        settings: Settings,
         responses: Responses,
         conclusion: @escaping (Conclusion) -> Void,
     ) {
         self.form = form
         self.screen = screen
-        self.settings = settings
         self.responses = responses
         self.conclusion = conclusion
         header = { Header() }
@@ -220,11 +214,10 @@ extension ScreenView where Footer == EmptyView, Header == EmptyView {
 }
 
 #Preview("Welcome Screen") {
-    NavigationView {
+    NavigationStack {
         ScreenView(
             form: .medicalIntake23,
             screen: WelcomeScreen.preview,
-            settings: Settings(),
             responses: [:],
             conclusion: { _ in },
         )
@@ -232,11 +225,10 @@ extension ScreenView where Footer == EmptyView, Header == EmptyView {
 }
 
 #Preview("Thank You Screen") {
-    NavigationView {
+    NavigationStack {
         ScreenView(
             form: .medicalIntake23,
             screen: EndingScreen.preview,
-            settings: Settings(),
             responses: [:],
             conclusion: { _ in },
         )

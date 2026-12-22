@@ -7,10 +7,12 @@ struct MultipleChoiceView: View {
 
     var state: Binding<ResponseState>
     var properties: MultipleChoice
-    var settings: Settings
     var validations: Validations?
 
     @State private var selections: [Choice] = []
+
+    @Environment(\.presentationConfiguration) private var presentation
+    @Environment(\.typographyConfiguration) private var typography
 
     private var choices: [Choice] {
         var choices = properties.choices
@@ -21,7 +23,7 @@ struct MultipleChoiceView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: settings.presentation.contentVerticalSpacing) {
+        VStack(alignment: .leading, spacing: presentation.contentVerticalSpacing) {
             ForEach(choices) { choice in
                 Button {
                     if properties.allowMultipleSelection {
@@ -35,15 +37,14 @@ struct MultipleChoiceView: View {
                     }
                 } label: {
                     Text(choice.label)
-                        .font(settings.typography.bodyFont)
-                        .foregroundColor(settings.typography.bodyColor)
+                        .font(typography.bodyFont)
+                        .foregroundColor(typography.bodyColor)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .buttonStyle(
                     IntermittentChoiceButtonStyle(
                         allowsMultipleSelection: properties.allowMultipleSelection,
                         selected: selections.contains(choice),
-                        settings: settings,
                     ),
                 )
             }
@@ -107,13 +108,11 @@ struct MultipleChoiceView_Previews: PreviewProvider {
                 MultipleChoiceView(
                     state: .constant(ResponseState()),
                     properties: .preview_One,
-                    settings: Settings(),
                 )
 
                 MultipleChoiceView(
                     state: .constant(ResponseState()),
                     properties: .preview_Many,
-                    settings: Settings(),
                 )
             }
             .padding()

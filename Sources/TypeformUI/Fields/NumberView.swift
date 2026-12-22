@@ -7,7 +7,6 @@ struct NumberView: View {
 
     var state: Binding<ResponseState>
     var properties: Number
-    var settings: Settings
     var validations: Validations?
 
     @State private var value: Int?
@@ -17,7 +16,6 @@ struct NumberView: View {
             #if os(iOS) || os(tvOS)
             .keyboardType(.numberPad)
             #endif
-            .fieldStyle(settings: settings)
             .onAppear {
                 registerState()
             }
@@ -61,7 +59,6 @@ struct NumberView_Previews: PreviewProvider {
         NumberView(
             state: .constant(ResponseState()),
             properties: .preview,
-            settings: Settings(),
         )
     }
 }

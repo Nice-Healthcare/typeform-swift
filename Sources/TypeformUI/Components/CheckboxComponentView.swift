@@ -1,10 +1,11 @@
 #if canImport(SwiftUI)
 import SwiftUI
 
-struct Checkbox: View {
+struct CheckboxComponentView: View {
 
-    let checkbox: Settings.Checkbox
     let selected: Bool
+
+    @Environment(\.checkboxConfiguration) private var checkbox
 
     var body: some View {
         ZStack {
@@ -26,20 +27,18 @@ struct Checkbox: View {
     }
 }
 
-struct Checkbox_Previews: PreviewProvider {
-    static var previews: some View {
-        VStack {
-            Checkbox(
-                checkbox: Settings.Checkbox(),
-                selected: false,
-            )
+#Preview {
+    VStack {
+        CheckboxComponentView(
+            selected: false,
+        )
+        .frame(width: 20, height: 20)
 
-            Checkbox(
-                checkbox: Settings.Checkbox(),
-                selected: true,
-            )
-        }
+        CheckboxComponentView(
+            selected: true,
+        )
         .frame(width: 20, height: 20)
     }
+    .frame(width: 40, height: 60)
 }
 #endif
