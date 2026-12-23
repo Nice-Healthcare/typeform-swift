@@ -9,6 +9,14 @@ public struct ShortText: Hashable, Sendable {
         self.description = description
         self.placeholder = placeholder
     }
+
+    func validate(_ value: String, validations: Validations?) throws(FieldValidationError) {
+        let required = validations?.required ?? false
+
+        if value.isEmpty, required {
+            throw .responseInvalid
+        }
+    }
 }
 
 extension ShortText: Codable {

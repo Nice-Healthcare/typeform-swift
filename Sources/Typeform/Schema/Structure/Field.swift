@@ -1,29 +1,6 @@
-public struct Field: Hashable, Identifiable, Codable, Sendable {
+public struct Field: Hashable, Sendable, Codable, Identifiable {
 
-    public enum Kind: String, Codable, Sendable {
-        case checkbox
-        case date
-        case dropdown
-        case email
-        case fileUpload = "file_upload"
-        case group
-        case inlineGroup = "inline_group"
-        case legal
-        case longText = "long_text"
-        case matrix
-        case multipleChoice = "multiple_choice"
-        case netPromoterScore = "nps"
-        case number
-        case opinionScale = "opinion_scale"
-        case pictureChoice = "picture_choice"
-        case phoneNumber = "phone_number"
-        case ranking
-        case rating
-        case shortText = "short_text"
-        case statement
-        case website
-        case yesNo = "yes_no"
-    }
+    public typealias Kind = FieldType
 
     public enum Properties: Hashable, Sendable, Codable {
         case checkbox(Checkbox)
@@ -40,8 +17,8 @@ public struct Field: Hashable, Identifiable, Codable, Sendable {
         case netPromoterScore(NetPromoterScore)
         case number(Number)
         case opinionScale(OpinionScale)
-        case pictureChoice(PictureChoice)
         case phoneNumber(PhoneNumber)
+        case pictureChoice(PictureChoice)
         case ranking(Ranking)
         case rating(Rating)
         case shortText(ShortText)
@@ -65,8 +42,8 @@ public struct Field: Hashable, Identifiable, Codable, Sendable {
             case .netPromoterScore(let value): value.description
             case .number(let value): value.description
             case .opinionScale: nil
-            case .pictureChoice(let value): value.description
             case .phoneNumber: nil
+            case .pictureChoice(let value): value.description
             case .ranking(let value): value.description
             case .rating(let value): value.description
             case .shortText(let value): value.description
@@ -164,12 +141,12 @@ public struct Field: Hashable, Identifiable, Codable, Sendable {
         case .opinionScale:
             let optionScale = try container.decode(OpinionScale.self, forKey: .properties)
             properties = .opinionScale(optionScale)
-        case .pictureChoice:
-            let pictureChoice = try container.decode(PictureChoice.self, forKey: .properties)
-            properties = .pictureChoice(pictureChoice)
         case .phoneNumber:
             let phoneNumber = try container.decode(PhoneNumber.self, forKey: .properties)
             properties = .phoneNumber(phoneNumber)
+        case .pictureChoice:
+            let pictureChoice = try container.decode(PictureChoice.self, forKey: .properties)
+            properties = .pictureChoice(pictureChoice)
         case .ranking:
             let ranking = try container.decode(Ranking.self, forKey: .properties)
             properties = .ranking(ranking)
@@ -228,10 +205,10 @@ public struct Field: Hashable, Identifiable, Codable, Sendable {
             try container.encode(number, forKey: .properties)
         case .opinionScale(let optionScale):
             try container.encode(optionScale, forKey: .properties)
-        case .pictureChoice(let pictureChoice):
-            try container.encode(pictureChoice, forKey: .properties)
         case .phoneNumber(let phoneNumber):
             try container.encode(phoneNumber, forKey: .properties)
+        case .pictureChoice(let pictureChoice):
+            try container.encode(pictureChoice, forKey: .properties)
         case .ranking(let ranking):
             try container.encode(ranking, forKey: .properties)
         case .rating(let rating):
@@ -246,21 +223,6 @@ public struct Field: Hashable, Identifiable, Codable, Sendable {
             try container.encode(yesNo, forKey: .properties)
         }
     }
-}
-
-public extension Field.Kind {
-    @available(*, deprecated, renamed: "fileUpload")
-    static let file_upload: Self = .fileUpload
-    @available(*, deprecated, renamed: "longText")
-    static let long_text: Self = .longText
-    @available(*, deprecated, renamed: "multipleChoice")
-    static let multiple_choice: Self = .multipleChoice
-    @available(*, deprecated, renamed: "opinionScale")
-    static let opinion_scale: Self = .opinionScale
-    @available(*, deprecated, renamed: "shortText")
-    static let short_text: Self = .shortText
-    @available(*, deprecated, renamed: "yesNo")
-    static let yes_no: Self = .yesNo
 }
 
 public extension Field.Properties {
@@ -376,20 +338,20 @@ public extension Field.Properties {
         return opinionScale
     }
 
-    func asPictureChoice() -> PictureChoice? {
-        guard case .pictureChoice(let pictureChoice) = self else {
-            return nil
-        }
-
-        return pictureChoice
-    }
-
     func asPhoneNumber() -> PhoneNumber? {
         guard case .phoneNumber(let phoneNumber) = self else {
             return nil
         }
 
         return phoneNumber
+    }
+
+    func asPictureChoice() -> PictureChoice? {
+        guard case .pictureChoice(let pictureChoice) = self else {
+            return nil
+        }
+
+        return pictureChoice
     }
 
     func asRanking() -> Ranking? {

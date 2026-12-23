@@ -44,11 +44,31 @@ public struct OpinionScale: Hashable, Sendable {
     public init(
         steps: Int = 0,
         labels: Labels? = nil,
-        start_at_one: Bool = false,
+        start_at_one: Bool,
     ) {
         self.steps = steps
         self.labels = labels
         startAtOne = start_at_one
+    }
+
+    func validate(_ value: Int) throws(FieldValidationError) {
+        if startAtOne {
+            if value < 1 {
+                throw .responseInvalid
+            }
+
+            if value > steps {
+                throw .responseInvalid
+            }
+        } else {
+            if value < 0 {
+                throw .responseInvalid
+            }
+
+            if value >= steps {
+                throw .responseInvalid
+            }
+        }
     }
 }
 

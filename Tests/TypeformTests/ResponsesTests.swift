@@ -26,33 +26,42 @@ struct ResponsesTests {
         #expect(value == #""aea7a268-64d4-4f16-920a-b9afe317e3b6""#)
     }
 
-    @Test func validVisitReasonResponses() {
+    @Test func validVisitReasonResponses() throws {
         let responses: Responses = [
             visitReason: .choice(visitChoice),
         ]
-        #expect(responses.validResponseValues(given: form.fields))
+        try form.validate(responses: responses)
     }
 
     @Test func invalidVisitReasonResponses() {
         let responses: Responses = [
             visitReason: .choices([visitChoice]),
         ]
-        #expect(!responses.validResponseValues(given: form.fields))
+
+        let expectedError: FormValidationError = .fieldValidation(errors: [
+            visitReason: .responseType,
+        ])
+
+        #expect(throws: expectedError) {
+            try form.validate(responses: responses)
+        }
     }
 
-    @Test func validResponseValueTypes() {
+    @Test func validResponseValueTypes() throws {
         let responses: Responses = [
             .date: .date(Date()),
-            .dropdown: .choice(Choice()),
-            .longText: .string(""),
+            .dropdown: .choice(Choice(
+                id: "ldKPFbddlh0g",
+            )),
+            .longText: .string("something"),
             .multipleChoice_Many: .choices([]),
-            .multipleChoice_One: .choice(Choice()),
+            .multipleChoice_One: .choice(Choice(id: "asYJnYWEYspY")),
             .number: .int(0),
             .rating: .int(0),
-            .shortText: .string(""),
+            .shortText: .string("here"),
             .yesNo: .bool(false),
         ]
-        #expect(responses.validResponseValues(given: form.fields))
+        try form.validate(responses: responses)
     }
 
     @Test func invalidResponseValueTypes() {
@@ -67,12 +76,22 @@ struct ResponsesTests {
             .shortText: .int(0),
             .yesNo: .int(0),
         ]
-        let invalidKeys = responses.invalidResponseValues(given: form.fields)
-        #expect(invalidKeys.count == 9)
-        #expect(Set(invalidKeys) == [
-            .date, .dropdown, .longText, .multipleChoice_Many,
-            .multipleChoice_One, .number, .rating, .shortText, .yesNo,
+
+        let expectedError: FormValidationError = .fieldValidation(errors: [
+            .date: .responseType,
+            .dropdown: .responseType,
+            .longText: .responseType,
+            .multipleChoice_Many: .responseType,
+            .multipleChoice_One: .responseType,
+            .number: .responseType,
+            .rating: .responseType,
+            .shortText: .responseType,
+            .yesNo: .responseType,
         ])
+
+        #expect(throws: expectedError) {
+            try form.validate(responses: responses)
+        }
     }
 
     @Test func defaultResponseValueEncoding() throws {
