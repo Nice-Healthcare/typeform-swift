@@ -87,7 +87,24 @@ struct PictureChoiceView: View {
     @Previewable @State var value: ResponseValue?
     PictureChoiceView(
         value: $value,
-        properties: PictureChoice(),
+        properties: PictureChoice(
+            choices: [
+                Choice(
+                    id: "1",
+                    attachment: Attachment(
+                        href: URL(string: "https://images.squarespace-cdn.com/content/v1/6359467401bf03391105cc58/71d6246c-7f9b-41a8-b65a-e3c56cb43aa1/primary-care.png")!,
+                        type: .image,
+                    ),
+                ),
+                Choice(
+                    id: "2",
+                    attachment: Attachment(
+                        href: URL(string: "https://images.squarespace-cdn.com/content/v1/6359467401bf03391105cc58/963cdd62-04ff-4b4d-a2cd-d7b02c7c3fd1/mental-health.png")!,
+                        type: .image,
+                    ),
+                ),
+            ],
+        ),
     )
 }
 #endif

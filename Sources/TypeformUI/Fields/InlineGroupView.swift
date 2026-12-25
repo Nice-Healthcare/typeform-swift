@@ -13,8 +13,10 @@ struct InlineGroupView: View {
     @Environment(\.presentationConfiguration) private var presentation
 
     var body: some View {
-        VStack(spacing: presentation.contentVerticalSpacing) {
+        VStack(alignment: .leading, spacing: presentation.contentVerticalSpacing) {
             ForEach(properties.fields) { field in
+                Text(field.title)
+
                 switch field.properties {
                 case .email(let email):
                     EmailView(
@@ -63,5 +65,37 @@ struct InlineGroupView: View {
             value.wrappedValue = .responseValueByReference(newValue)
         }
     }
+}
+
+@available(macOS 14.0, iOS 17.0, tvOS 17.0, watchOS 10.0, *)
+#Preview {
+    @Previewable @State var value: ResponseValue?
+    @FocusState var focused: Bool
+    InlineGroupView(
+        value: $value,
+        properties: InlineGroup(
+            fields: [
+                Field(
+                    id: "abc123",
+                    type: .shortText,
+                    title: "First name",
+                    properties: .shortText(ShortText(placeholder: "Jane")),
+                ),
+                Field(
+                    id: "abc456",
+                    type: .shortText,
+                    title: "Last name",
+                    properties: .shortText(ShortText(placeholder: "Smith")),
+                ),
+                Field(
+                    id: "abc789",
+                    type: .phoneNumber,
+                    title: "Phone number",
+                    properties: .phoneNumber(PhoneNumber()),
+                ),
+            ],
+        ),
+        focused: $focused,
+    )
 }
 #endif

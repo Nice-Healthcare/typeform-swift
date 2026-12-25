@@ -14,6 +14,7 @@ struct WebsiteView: View {
         TextField("", text: $text)
             .fieldStyle()
             .focused(focused)
+            .keyboardType(.URL)
             .task {
                 switch value.wrappedValue {
                 case .string(let value):

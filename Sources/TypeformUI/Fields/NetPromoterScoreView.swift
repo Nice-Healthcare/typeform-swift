@@ -39,7 +39,7 @@ struct NetPromoterScoreView: View {
                     } label: {
                         Text("\(step)")
                             .font(typography.promptFont)
-                            .foregroundColor(typography.promptColor)
+                            .foregroundColor(score == step ? typography.bodyColor : typography.promptColor)
                     }
                     .buttonStyle(.plain)
                 }

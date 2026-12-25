@@ -11,8 +11,16 @@ struct ShortTextView: View {
 
     @State private var text: String = ""
 
+    private var placeholder: Text? {
+        guard let placeholder = properties.placeholder else {
+            return nil
+        }
+
+        return Text(placeholder)
+    }
+
     var body: some View {
-        TextField("", text: $text)
+        TextField("", text: $text, prompt: placeholder)
             .fieldStyle()
             .focused(focused)
             .task {

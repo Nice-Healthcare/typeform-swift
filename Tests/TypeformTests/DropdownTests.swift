@@ -20,7 +20,7 @@ struct DropdownTests {
     let required = Validations(required: true)
 
     @Test func `Response Validation`() throws {
-        var field = Field(
+        let field = Field(
             type: type,
             properties: properties,
             validations: required,
@@ -29,12 +29,6 @@ struct DropdownTests {
         #expect(throws: FieldValidationError.responseInvalid) {
             try field.validate(response: .choice(Choice(id: "123abc")))
         }
-
-        field = Field(
-            type: type,
-            properties: properties,
-            validations: required,
-        )
 
         try field.validate(response: .choice(Choice(id: "abc456")))
     }
