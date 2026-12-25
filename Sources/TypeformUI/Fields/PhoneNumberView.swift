@@ -16,7 +16,9 @@ struct PhoneNumberView: View {
         TextField("", text: $text)
             .fieldStyle()
             .focused(focused)
+            #if os(iOS) || os(tvOS)
             .keyboardType(.phonePad)
+            #endif
             .task {
                 switch value.wrappedValue {
                 case .string(let value):
