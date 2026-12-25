@@ -5,13 +5,12 @@ import TypeformPreview
 
 struct DateStampView: View {
 
-    var state: Binding<ResponseState>
+    var value: Binding<ResponseValue?>
     var properties: DateStamp
-    var validations: Validations?
     var required: Bool
 
     @State private var toggle: Bool = false
-    @State private var value: Date = Date()
+    @State private var date: Date = Date()
 
     @Environment(\.localizationConfiguration) private var localization
     @Environment(\.presentationConfiguration) private var presentation
@@ -30,60 +29,44 @@ struct DateStampView: View {
 
             if required || !toggle {
                 HStack {
-                    DatePicker("", selection: $value, displayedComponents: .date)
+                    DatePicker("", selection: $date, displayedComponents: .date)
                         .datePickerStyle(.graphical)
                         .disabled(toggle)
                 }
             }
         }
-        .onAppear {
-            registerState()
+        .task {
+            switch value.wrappedValue {
+            case .date(let value):
+                date = value
+            default:
+                date = Date()
+            }
         }
         .onChange(of: toggle) { _ in
             updateState()
         }
-        .onChange(of: value) { _ in
+        .onChange(of: date) { _ in
             updateState()
         }
     }
 
-    private func registerState() {
-        switch state.wrappedValue.response {
-        case .date(let date):
-            value = date
-        default:
-            value = Date()
-        }
-
-        updateState()
-    }
-
     private func updateState() {
-        var state = state.wrappedValue
-
         if toggle {
-            state.response = nil
+            value.wrappedValue = nil
         } else {
-            state.response = .date(value)
+            value.wrappedValue = .date(date)
         }
-
-        if let validations, validations.required {
-            state.invalid = state.response == nil
-        } else {
-            state.invalid = false
-        }
-
-        self.state.wrappedValue = state
     }
 }
 
-struct DateStampView_Previews: PreviewProvider {
-    static var previews: some View {
-        DateStampView(
-            state: .constant(ResponseState()),
-            properties: .preview,
-            required: false,
-        )
-    }
+@available(macOS 14.0, iOS 17.0, *)
+#Preview {
+    @Previewable @State var value: ResponseValue?
+    DateStampView(
+        value: $value,
+        properties: .preview,
+        required: false,
+    )
 }
 #endif

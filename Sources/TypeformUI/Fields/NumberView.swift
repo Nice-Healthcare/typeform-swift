@@ -5,61 +5,41 @@ import TypeformPreview
 
 struct NumberView: View {
 
-    var state: Binding<ResponseState>
+    var value: Binding<ResponseValue?>
     var properties: Number
-    var validations: Validations?
 
-    @State private var value: Int?
+    @State private var number: Int?
 
     var body: some View {
-        TextField("", value: $value, format: .number)
+        TextField("", value: $number, format: .number)
             #if os(iOS) || os(tvOS)
             .keyboardType(.numberPad)
             #endif
-            .onAppear {
-                registerState()
+            .fieldStyle()
+            .task {
+                switch value.wrappedValue {
+                case .int(let value):
+                    number = value
+                default:
+                    number = nil
+                }
             }
-            .onChange(of: value) { _ in
-                updateState()
+            .onChange(of: number) { newValue in
+                if let newValue {
+                    value.wrappedValue = .int(newValue)
+                } else {
+                    value.wrappedValue = nil
+                }
             }
-    }
-
-    private func registerState() {
-        switch state.wrappedValue.response {
-        case .int(let int):
-            value = int
-        default:
-            value = nil
-        }
-
-        updateState()
-    }
-
-    private func updateState() {
-        var state = state.wrappedValue
-
-        if let response = value {
-            state.response = .int(response)
-        } else {
-            state.response = nil
-        }
-
-        if let validations, validations.required {
-            state.invalid = value == nil
-        } else {
-            state.invalid = false
-        }
-
-        self.state.wrappedValue = state
     }
 }
 
-struct NumberView_Previews: PreviewProvider {
-    static var previews: some View {
-        NumberView(
-            state: .constant(ResponseState()),
-            properties: .preview,
-        )
-    }
+@available(macOS 14.0, iOS 17.0, tvOS 17.0, watchOS 10.0, *)
+#Preview {
+    @Previewable @State var value: ResponseValue?
+    NumberView(
+        value: $value,
+        properties: .preview,
+    )
 }
 #endif

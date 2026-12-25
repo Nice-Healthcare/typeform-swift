@@ -13,6 +13,10 @@ public struct Settings {
         public var finish: String
         public var yes: String
         public var no: String
+        public var accept: String
+        public var decline: String
+        public var likely: String
+        public var unlikely: String
         public var exit: String
         public var abandonConfirmationTitle: String
         public var abandonConfirmationMessage: String
@@ -30,6 +34,10 @@ public struct Settings {
             finish: String = "Finish",
             yes: String = "Yes",
             no: String = "No",
+            accept: String = "I accept",
+            decline: String = "I don't accept",
+            likely: String = "Extreamly likely",
+            unlikely: String = "Not likely at all",
             exit: String = "Exit",
             abandonConfirmationTitle: String = "Abandon Form?",
             abandonConfirmationMessage: String = "Are you sure you want to abandon the form?",
@@ -46,6 +54,10 @@ public struct Settings {
             self.finish = finish
             self.yes = yes
             self.no = no
+            self.accept = accept
+            self.decline = decline
+            self.likely = likely
+            self.unlikely = unlikely
             self.exit = exit
             self.abandonConfirmationAction = abandonConfirmationAction
             self.abandonConfirmationTitle = abandonConfirmationTitle

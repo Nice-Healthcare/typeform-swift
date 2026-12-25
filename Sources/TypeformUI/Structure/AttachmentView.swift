@@ -3,6 +3,7 @@ import SwiftUI
 import Typeform
 import TypeformPreview
 
+#warning("Does not work for SVG URLs. TODO: Adopt URLSesssion")
 struct AttachmentView: View {
 
     let attachment: Attachment

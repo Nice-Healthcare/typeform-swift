@@ -11,21 +11,11 @@ struct FieldValidationTests {
     let required = Validations(required: true)
     let notRequired = Validations(required: false)
 
-    /// Verify that fields representing a 'field container' (group/inlineGroup) or statement
-    /// should not have a response.
+    /// Verify that some fields should not have a response.
     @Test func `Response Unexpected Validation`() {
         var field = Field(
             type: .group,
             properties: .group(Group()),
-        )
-
-        #expect(throws: FieldValidationError.responseUnexpected) {
-            try field.validate(response: .bool(true))
-        }
-
-        field = Field(
-            type: .inlineGroup,
-            properties: .inlineGroup(InlineGroup()),
         )
 
         #expect(throws: FieldValidationError.responseUnexpected) {
@@ -49,6 +39,7 @@ struct FieldValidationTests {
         (.dropdown, .dropdown(Dropdown())),
         (.email, .email(Email())),
         (.fileUpload, .fileUpload(FileUpload())),
+        (.inlineGroup, .inlineGroup(InlineGroup())),
         (.legal, .legal(Legal())),
         (.longText, .longText(LongText())),
         (.matrix, .matrix(Matrix())),
@@ -91,6 +82,7 @@ struct FieldValidationTests {
         (.dropdown, .dropdown(Dropdown()), .bool(true)),
         (.email, .email(Email()), .choice(Choice())),
         (.fileUpload, .fileUpload(FileUpload()), .choicesByReference([:])),
+        (.inlineGroup, .inlineGroup(InlineGroup()), .choices([])),
         (.legal, .legal(Legal()), .string("")),
         (.longText, .longText(LongText()), .date(Date())),
         (.matrix, .matrix(Matrix()), .int(12)),

@@ -47,8 +47,12 @@ public extension Field {
             }
         case .group:
             throw .responseUnexpected
-        case .inlineGroup:
-            throw .responseUnexpected
+        case .inlineGroup(let inlineGroup):
+            guard case .responseValueByReference(let value) = response else {
+                throw .responseType
+            }
+
+            try inlineGroup.validate(value)
         case .legal:
             guard case .bool = response else {
                 throw .responseType
@@ -66,7 +70,7 @@ public extension Field {
 
             try matrix.validate(value)
         case .multipleChoice(let multipleChoice):
-            // WARNING - This matches the expecations of Nice Healthcare usage, but should
+            // WARNING - This matches the expectations of Nice Healthcare usage, but should
             // probably be a `.choices` response type with a single element.
             if multipleChoice.allowMultipleSelection {
                 guard case .choices(let value) = response else {
