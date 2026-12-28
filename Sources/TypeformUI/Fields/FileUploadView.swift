@@ -6,11 +6,10 @@ import UniformTypeIdentifiers
 
 struct FileUploadView: View {
 
-    var state: Binding<ResponseState>
+    var value: Binding<ResponseValue?>
     var properties: FileUpload
-    var validations: Validations?
 
-    @State private var value: Upload?
+    @State private var upload: Upload?
     @State private var path: Upload.Path?
     @State private var error: (any Error)?
 
@@ -19,11 +18,11 @@ struct FileUploadView: View {
 
     var body: some View {
         VStack(spacing: presentation.contentVerticalSpacing) {
-            if let value {
+            if let upload {
                 UploadImageView(
-                    upload: value,
+                    upload: upload,
                 ) {
-                    self.value = nil
+                    self.upload = nil
                 }
             } else {
                 #if canImport(UIKit)
@@ -74,55 +73,35 @@ struct FileUploadView: View {
             }
         }
         #endif
-        .onAppear {
-            registerState()
+        .task {
+            switch value.wrappedValue {
+            case .upload(let value):
+                upload = value
+            default:
+                upload = nil
+            }
         }
-        .onChange(of: value) { _ in
-            updateState()
+        .onChange(of: upload) { newValue in
+            if let newValue {
+                value.wrappedValue = .upload(newValue)
+            } else {
+                value.wrappedValue = nil
+            }
         }
-    }
-
-    private func registerState() {
-        switch state.wrappedValue.response {
-        case .upload(let upload):
-            value = upload
-        default:
-            value = nil
-        }
-
-        updateState()
-    }
-
-    private func updateState() {
-        var state = state.wrappedValue
-
-        if let response = value {
-            state.response = .upload(response)
-        } else {
-            state.response = nil
-        }
-
-        if let validations, validations.required {
-            state.invalid = value == nil
-        } else {
-            state.invalid = false
-        }
-
-        self.state.wrappedValue = state
     }
 
     private func handlePickerResult(_ result: Result<Upload, any Error>?) {
         path = nil
 
         switch result {
-        case .success(let upload):
-            value = upload
+        case .success(let value):
+            upload = value
             error = nil
         case .failure(let failure):
-            value = nil
+            upload = nil
             error = failure
         case nil:
-            value = nil
+            upload = nil
             error = nil
         }
     }
@@ -175,9 +154,11 @@ struct FileUploadView: View {
     #endif
 }
 
-#Preview("File Upload View") {
+@available(macOS 14.0, iOS 17.0, *)
+#Preview {
+    @Previewable @State var value: ResponseValue?
     FileUploadView(
-        state: .constant(ResponseState()),
+        value: $value,
         properties: FileUpload(description: nil),
     )
 }

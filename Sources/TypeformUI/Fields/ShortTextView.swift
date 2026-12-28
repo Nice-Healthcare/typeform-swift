@@ -5,63 +5,50 @@ import TypeformPreview
 
 struct ShortTextView: View {
 
-    var state: Binding<ResponseState>
+    var value: Binding<ResponseValue?>
     var properties: ShortText
-    var validations: Validations?
     var focused: FocusState<Bool>.Binding
 
-    @State private var value: String = ""
+    @State private var text: String = ""
+
+    private var placeholder: Text? {
+        guard let placeholder = properties.placeholder else {
+            return nil
+        }
+
+        return Text(placeholder)
+    }
 
     var body: some View {
-        TextField("", text: $value)
+        TextField("", text: $text, prompt: placeholder)
             .fieldStyle()
             .focused(focused)
-            .onAppear {
-                registerState()
+            .task {
+                switch value.wrappedValue {
+                case .string(let value):
+                    text = value
+                default:
+                    text = ""
+                }
             }
-            .onChange(of: value) { _ in
-                updateState()
+            .onChange(of: text) { newValue in
+                if newValue.isEmpty {
+                    value.wrappedValue = nil
+                } else {
+                    value.wrappedValue = .string(newValue)
+                }
             }
-    }
-
-    private func registerState() {
-        switch state.wrappedValue.response {
-        case .string(let string):
-            value = string
-        default:
-            value = ""
-        }
-
-        updateState()
-    }
-
-    private func updateState() {
-        var state = state.wrappedValue
-
-        if value.isEmpty {
-            state.response = nil
-        } else {
-            state.response = .string(value)
-        }
-
-        if let validations, validations.required {
-            state.invalid = value.isEmpty
-        } else {
-            state.invalid = false
-        }
-
-        self.state.wrappedValue = state
     }
 }
 
-struct ShortTextView_Previews: PreviewProvider {
-    @FocusState static var focused: Bool
-    static var previews: some View {
-        ShortTextView(
-            state: .constant(ResponseState()),
-            properties: .preview,
-            focused: $focused,
-        )
-    }
+@available(macOS 14.0, iOS 17.0, tvOS 17.0, watchOS 10.0, *)
+#Preview {
+    @Previewable @State var value: ResponseValue?
+    @FocusState var focused: Bool
+    ShortTextView(
+        value: $value,
+        properties: .preview,
+        focused: $focused,
+    )
 }
 #endif

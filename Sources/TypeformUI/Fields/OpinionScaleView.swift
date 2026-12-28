@@ -5,11 +5,10 @@ import TypeformPreview
 
 struct OpinionScaleView: View {
 
-    var state: Binding<ResponseState>
+    var value: Binding<ResponseValue?>
     var properties: OpinionScale
-    var validations: Validations?
 
-    @State private var value: Int?
+    @State private var scale: Int?
 
     @Environment(\.localizationConfiguration) private var localization
     @Environment(\.presentationConfiguration) private var presentation
@@ -19,8 +18,8 @@ struct OpinionScaleView: View {
     private var end: Int { properties.startAtOne ? properties.steps : properties.steps - 1 }
     private var range: ClosedRange<Double> { Double(start - 1) ... Double(end) }
     private var sliderValue: String {
-        if let value {
-            "\(value)"
+        if let scale {
+            "\(scale)"
         } else {
             localization.emptyChoice
         }
@@ -51,17 +50,17 @@ struct OpinionScaleView: View {
             Slider(
                 value: Binding(
                     get: {
-                        if let value {
-                            Double(value)
+                        if let scale {
+                            Double(scale)
                         } else {
                             Double(start - 1)
                         }
                     }, set: { newValue in
                         let rounded = Int(newValue.rounded())
                         if rounded == (start - 1) {
-                            value = nil
+                            scale = nil
                         } else {
-                            value = rounded
+                            scale = rounded
                         }
                     },
                 ),
@@ -85,50 +84,30 @@ struct OpinionScaleView: View {
                     .frame(width: 120, alignment: .trailing)
             }
         }
-        .onAppear {
-            registerState()
+        .task {
+            switch value.wrappedValue {
+            case .int(let int):
+                scale = int
+            default:
+                scale = nil
+            }
         }
-        .onChange(of: value) { _ in
-            updateState()
+        .onChange(of: scale) { newValue in
+            if let response = scale {
+                value.wrappedValue = .int(response)
+            } else {
+                value.wrappedValue = nil
+            }
         }
-    }
-
-    private func registerState() {
-        switch state.wrappedValue.response {
-        case .int(let int):
-            value = int
-        default:
-            value = nil
-        }
-
-        updateState()
-    }
-
-    private func updateState() {
-        var state = state.wrappedValue
-
-        if let response = value {
-            state.response = .int(response)
-        } else {
-            state.response = nil
-        }
-
-        if let validations, validations.required {
-            state.invalid = value == nil
-        } else {
-            state.invalid = false
-        }
-
-        self.state.wrappedValue = state
     }
 }
 
-struct OpinionScaleView_Previews: PreviewProvider {
-    static var previews: some View {
-        OpinionScaleView(
-            state: .constant(ResponseState()),
-            properties: .preview,
-        )
-    }
+@available(macOS 14.0, iOS 17.0, *)
+#Preview {
+    @Previewable @State var value: ResponseValue?
+    OpinionScaleView(
+        value: $value,
+        properties: .preview,
+    )
 }
 #endif

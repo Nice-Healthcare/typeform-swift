@@ -3,11 +3,11 @@ import SwiftUI
 import Typeform
 import TypeformPreview
 
+#warning("TODO: Handle 'None' & 'Other' Options")
 struct MultipleChoiceView: View {
 
-    var state: Binding<ResponseState>
+    var value: Binding<ResponseValue?>
     var properties: MultipleChoice
-    var validations: Validations?
 
     @State private var selections: [Choice] = []
 
@@ -49,74 +49,50 @@ struct MultipleChoiceView: View {
                 )
             }
         }
-        .onAppear {
-            registerState()
-        }
-        .onChange(of: selections) { _ in
-            updateState()
-        }
-    }
-
-    private func registerState() {
-        switch state.wrappedValue.response {
-        case .choice(let choice):
-            selections = [choice]
-        case .choices(let choices):
-            selections = choices
-        default:
-            selections = []
-        }
-
-        updateState()
-    }
-
-    private func updateState() {
-        var state = state.wrappedValue
-
-        if properties.allowMultipleSelection {
-            if !selections.isEmpty {
-                state.response = .choices(selections)
-            } else {
-                state.response = nil
-            }
-        } else {
-            if let choice = selections.first {
-                state.response = .choice(choice)
-            } else {
-                state.response = nil
+        .task {
+            switch value.wrappedValue {
+            case .choice(let choice):
+                selections = [choice]
+            case .choices(let choices):
+                selections = choices
+            default:
+                selections = []
             }
         }
-
-        if let validations, validations.required {
+        .onChange(of: selections) { newValue in
             if properties.allowMultipleSelection {
-                state.invalid = selections.isEmpty
+                if !newValue.isEmpty {
+                    value.wrappedValue = .choices(newValue)
+                } else {
+                    value.wrappedValue = nil
+                }
             } else {
-                state.invalid = selections.count != 1
+                if let choice = newValue.first {
+                    value.wrappedValue = .choice(choice)
+                } else {
+                    value.wrappedValue = nil
+                }
             }
-        } else {
-            state.invalid = false
         }
-
-        self.state.wrappedValue = state
     }
 }
 
-struct MultipleChoiceView_Previews: PreviewProvider {
-    static var previews: some View {
-        ScrollView {
-            VStack(spacing: 20) {
-                MultipleChoiceView(
-                    state: .constant(ResponseState()),
-                    properties: .preview_One,
-                )
+@available(macOS 14.0, iOS 17.0, tvOS 17.0, watchOS 10.0, *)
+#Preview {
+    @Previewable @State var value: ResponseValue?
+    ScrollView {
+        VStack(spacing: 20) {
+            MultipleChoiceView(
+                value: $value,
+                properties: .preview_One,
+            )
 
-                MultipleChoiceView(
-                    state: .constant(ResponseState()),
-                    properties: .preview_Many,
-                )
-            }
-            .padding()
+            MultipleChoiceView(
+                value: $value,
+                properties: .preview_Many,
+            )
         }
+        .padding()
     }
 }
 #endif
