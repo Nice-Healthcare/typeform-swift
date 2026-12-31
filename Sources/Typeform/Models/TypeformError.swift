@@ -8,7 +8,7 @@ public enum TypeformError: Error {
 
     case varCollectionMissingInvalidField
     case varCollectionMissingInvalidValue
-    case responseTypeMismatch(Any.Type)
+    case validationError(FieldValidationError)
     case unexpectedOperation(Op)
 
     case fileUploadSelection
@@ -22,4 +22,9 @@ public enum TypeformError: Error {
 
     /// A URL failed to be initialized.
     case parseURL
+
+    @available(*, deprecated, renamed: "validationError()")
+    public static func responseTypeMismatch(_ type: Any.Type) -> TypeformError {
+        .validationError(.responseType)
+    }
 }
