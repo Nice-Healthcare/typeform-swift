@@ -38,6 +38,8 @@ struct UploadPickerView: UIViewControllerRepresentable {
             let controller = UIDocumentPickerViewController(forOpeningContentTypes: contentTypes)
             controller.delegate = context.coordinator
             return controller
+        default:
+            preconditionFailure("Unsupported Upload Path: '\(path.rawValue)'")
         }
     }
 
