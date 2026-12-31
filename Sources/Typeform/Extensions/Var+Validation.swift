@@ -23,7 +23,7 @@ extension Collection<Var> {
         switch valueVar {
         case .bool(let bool):
             guard case .bool(let responseValue) = response else {
-                print(TypeformError.responseTypeMismatch(Bool.self))
+                print("Response Type Mismatch; Expected Bool")
                 return nil
             }
 
@@ -43,12 +43,12 @@ extension Collection<Var> {
             } else if case .date(let dateValue) = response {
                 return try? op.compareDate(response: dateValue, to: string)
             } else {
-                print(TypeformError.responseTypeMismatch(String.self))
+                print("Response Type Mismatch; Expected String")
                 return nil
             }
         case .int(let int):
             guard case .int(let responseValue) = response else {
-                print(TypeformError.responseTypeMismatch(Int.self))
+                print("Response Type Mismatch; Expected Int")
                 return nil
             }
 
